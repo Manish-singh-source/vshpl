@@ -130,6 +130,7 @@
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
+            white-space: nowrap;
             transition: color 0.2s ease;
         }
 
@@ -148,6 +149,7 @@
             text-decoration: none;
             font-size: 13.5px;
             font-weight: 600;
+            white-space: nowrap;
             transition: background 0.2s ease, transform 0.2s ease;
         }
 
@@ -664,11 +666,49 @@
 
         @media (max-width: 640px) {
             .site-header {
-                padding: 14px 16px;
+                padding: 12px 16px;
+            }
+
+            .header-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .nav-brand {
+                gap: 10px;
+            }
+
+            .nav-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .nav-brand-title {
+                font-size: 15px;
+                white-space: nowrap;
+            }
+
+            .nav-brand-sub {
+                font-size: 11px;
+                white-space: nowrap;
             }
 
             .nav-links {
+                justify-content: space-between;
                 gap: 12px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.18);
+            }
+
+            .nav-link {
+                font-size: 13.5px;
+                text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+            }
+
+            .nav-cta {
+                padding: 8px 14px;
+                font-size: 13px;
             }
 
             .nav-link.hide-sm {
