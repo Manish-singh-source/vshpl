@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $registration ? 'Edit Business Directory Registration' : 'Business Directory Registration' }} | Veena Smart Homes</title>
+    <title>{{ $registration ? 'Edit Business Directory Registration' : 'Business Directory Registration' }} | Veena
+        Smart Homes</title>
     <link rel="icon" href="{{ asset('assets/main.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -236,9 +237,12 @@
 
         /* Right Side White Form Card */
         .registration-card {
-            width: min(100%, 470px);
+            width: min(100%, 800px);
             flex-shrink: 0;
-            background: var(--card-bg);
+            background: rgba(255, 255, 255, 0.15);
+            /* -webkit-backdrop-filter: blur(14px); */
+            /* backdrop-filter: blur(14px); */
+            border: 1px solid rgba(255, 255, 255, 0.45);
             color: var(--card-text);
             border-radius: 16px;
             padding: 22px 22px 20px;
@@ -259,8 +263,9 @@
         }
 
         .card-sub {
-            font-size: 12px;
-            color: var(--card-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #1f2937;
             margin-top: 2px;
         }
 
@@ -818,8 +823,8 @@
                         <div class="field">
                             <label for="full_name">Full Name <span class="required">*</span></label>
                             <input id="full_name" name="full_name" type="text"
-                                value="{{ old('full_name', $registration?->full_name) }}"
-                                placeholder="Full Name *" autocomplete="name" required>
+                                value="{{ old('full_name', $registration?->full_name) }}" placeholder="Full Name *"
+                                autocomplete="name" required>
                             @error('full_name')
                                 <small class="field-error">{{ $message }}</small>
                             @enderror
@@ -952,7 +957,8 @@
                         </div>
 
                         <div class="field">
-                            <label for="business_profile">Social Profile <span class="optional-tag">(Optional)</span></label>
+                            <label for="business_profile">Social Profile <span
+                                    class="optional-tag">(Optional)</span></label>
                             <input id="business_profile" name="business_profile" type="text"
                                 value="{{ old('business_profile', $registration?->business_profile) }}"
                                 placeholder="LinkedIn / Instagram handle">
@@ -983,7 +989,8 @@
                         </div>
 
                         <div class="field">
-                            <label for="business_logo">Business Logo <span class="optional-tag">(Optional)</span></label>
+                            <label for="business_logo">Business Logo <span
+                                    class="optional-tag">(Optional)</span></label>
                             <div class="file-upload-box">
                                 <span class="file-upload-icon">🏢</span>
                                 <span class="file-upload-text">Upload Logo</span>
@@ -1064,7 +1071,8 @@
                 <span>|</span>
                 <a href="mailto:info@veenasmarthomes.com">info@veenasmarthomes.com</a>
                 <span>|</span>
-                <a href="https://veenasmarthomes.com/" target="_blank" rel="noopener noreferrer">www.veenasmarthomes.com</a>
+                <a href="https://veenasmarthomes.com/" target="_blank"
+                    rel="noopener noreferrer">www.veenasmarthomes.com</a>
             </div>
             <div class="site-credit">
                 Designed by <a href="https://technofra.com/" target="_blank" rel="noopener noreferrer">Technofra</a>
