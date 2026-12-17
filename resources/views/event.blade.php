@@ -204,7 +204,7 @@
             <h1>Ganesh Utsav Celebration 2026</h1>
             <p>Celebrate Ganpati Bappa with devotion, joy, and togetherness at Veena Smart Homes. Join the utsav and be part of the festive memories.</p>
             {{-- Ganesh Utsav route disabled --}}
-            {{-- <button><a href="{{ route('ganesh.utsav.celebration') }}">Join Now</a></button> --}}
+            <button><a href="{{ route('ganesh.utsav.celebration') }}">Join Now</a></button>
         </div>
     </div>
     <div class="site-credit">

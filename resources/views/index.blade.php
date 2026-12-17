@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>VSH Player Registration Form</title>
+    <title>VSH Cricket Premier League 2.0 | Player Registration</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/main.png') }}">
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -33,19 +33,27 @@
             color: #fff;
         }
 
-        /* Hero section: Full-screen with background image and overlay */
+        /* Hero section: Full-screen with background video and overlay */
         .hero {
-            height: 100vh;
-            background-image: url('https://www.shutterstock.com/image-photo/generate-image-background-inspired-by-600nw-2600403503.jpg');
-            /* High-quality placeholder image */
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            /* Parallax effect for premium feel */
+            min-height: 100vh;
+            padding: 2rem 0;
+            background-color: #000;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        /* Background video: fills the viewport behind the overlay and form */
+        .hero-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
         }
 
         /* Dark transparent overlay */
@@ -87,6 +95,66 @@
             font-weight: 600;
             margin-bottom: 1.5rem;
             text-align: center;
+        }
+
+        /* Season 2.0 title */
+        .season-title {
+            text-align: center;
+            margin-bottom: 1.25rem;
+            /* Lets the heading size itself to the card's width */
+            container-type: inline-size;
+        }
+
+        .season-title h1 {
+            /* Scales with the card width so the title always stays on one line */
+            font-size: clamp(0.75rem, 4.5cqi, 1.6rem);
+            white-space: nowrap;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Subheading: sized from the same card width, always smaller than the title */
+        .form-card .season-title h2 {
+            font-size: clamp(0.65rem, 3cqi, 1.1rem);
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0.5rem 0 0;
+        }
+
+        .season-title h1 .season-version {
+            background: linear-gradient(45deg, #ff4500, #ff6347, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 12px rgba(255, 69, 0, 0.7));
+        }
+
+        .season-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 20px;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #ff4500, #ffd700);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.5);
+        }
+
+        @media (max-width: 576px) {
+            .season-badge {
+                font-size: 0.8rem;
+                letter-spacing: 2px;
+            }
         }
 
         .form-label {
@@ -146,11 +214,6 @@
                 margin: 1rem;
             }
 
-            .hero {
-                background-attachment: scroll;
-                /* Disable fixed attachment on mobile for performance */
-            }
-
             .logo {
                 width: 160px;
                 top: 15px;
@@ -182,7 +245,7 @@
         label.form-check-label {
             color: #fff;
         }
-    
+
         .site-credit {
             position: fixed;
             right: 12px;
@@ -235,6 +298,10 @@
 <body>
     <!-- Hero Section -->
     <div class="hero">
+        <!-- Background Video -->
+        <video class="hero-video" autoplay muted loop playsinline>
+            <source src="{{ asset('assets/cricket_video_des.mp4') }}" type="video/mp4">
+        </video>
         <!-- Logo in top right -->
         <img src="{{ asset('assets/logo1.png') }}" class="logo" alt="Company Logo">
         <div class="container mn">
@@ -242,8 +309,13 @@
                 <div class="col-12 col-sm-10 col-md-8 col-lg-6">
                     <!-- Form Card -->
                     <div class="form-card">
-                        <h2>Player Registration</h2>
-                        <form action="{{ route('register.registration') }}" method="POST" id="registrationForm" enctype="multipart/form-data">
+                        <div class="season-title">
+                            <h1>VSH Cricket Premier League <span class="season-version">2.0</span></h1>
+                            {{-- <span class="season-badge">Season 2</span> --}}
+                            <h2>Player Registration</h2>
+                        </div>
+                        <form action="{{ route('register.registration') }}" method="POST" id="registrationForm"
+                            enctype="multipart/form-data">
                             @csrf
                             <!-- Nav tabs -->
                             <ul class="nav nav-tabs justify-content-center mb-4" id="registrationTabs" role="tablist">
@@ -271,8 +343,8 @@
                                     {{-- Profile Image --}}
                                     <div class="mb-3">
                                         <label for="profileImage" class="form-label">Profile Image</label>
-                                        <input type="file" class="form-control" id="profileImage" name="profile_image"
-                                            accept="image/*">
+                                        <input type="file" class="form-control" id="profileImage"
+                                            name="profile_image" accept="image/*">
                                     </div>
                                     <!-- Full Name -->
                                     <div class="mb-3">
@@ -324,6 +396,13 @@
                                                 Women
                                             </label>
                                         </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="team_category"
+                                                id="kids" value="Kids" required>
+                                            <label class="form-check-label" for="kids">
+                                                Kids
+                                            </label>
+                                        </div>
                                     </div>
                                     <!-- Player Roles -->
                                     <div class="mb-3">
@@ -370,6 +449,21 @@
                                             <option value="XXL">XXL</option>
                                         </select>
                                     </div>
+                                    <!-- Jersey Number -->
+                                    <div class="mb-3">
+                                        <label for="jersey-number" class="form-label">Jersey Number</label>
+                                        <input type="text" id="jersey-number" name="jersey_number" class="form-control"
+                                            placeholder="e.g. 7" inputmode="numeric" pattern="[0-9]{1,3}"
+                                            maxlength="3" required>
+                                    </div>
+                                    <!-- Jersey Name -->
+                                    <div class="mb-3">
+                                        <label for="jersey-name" class="form-label">Name on Jersey</label>
+                                        <input type="text" id="jersey-name" name="jersey_name" class="form-control"
+                                            placeholder="e.g. SHARMA" maxlength="15" style="text-transform: uppercase;"
+                                            required>
+                                        <small class="text-white-50">Max 15 characters. Printed exactly as entered, in capitals.</small>
+                                    </div>
                                     <!-- Navigation Buttons -->
                                     <div class="d-block mt-3 text-center">
                                         <button class="btn btn-outline-light me-2" id="prevToBasic">
@@ -397,13 +491,13 @@
                                     </div>
                                     <div class="mb-3" style="display:none;" id="sponsorPdfDiv">
                                         <label for="sponsorPdf" class="form-label">Sponsor PDF</label>
-                                        <input type="file" class="form-control" id="sponsorPdf" name="sponsor_pdf"
-                                            accept="application/pdf" required>
+                                        <input type="file" class="form-control" id="sponsorPdf"
+                                            name="sponsor_pdf" accept="application/pdf" required>
                                     </div>
 
                                     <!-- Agreement Checkbox -->
                                     <div class="mb-3">
-                                        <div class="form-check">    
+                                        <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="agreement"
                                                 name="agreement" required>
                                             <label class="form-check-label" for="agreement">
@@ -423,8 +517,10 @@
 
                         <hr>
                         <br>
-                        <p style="color: #fff;">If you want to edit your player details, please click on the button below.</p>
-                        <a href="{{ route('edit-player-details') }}" class="btn btn-outline-light d-block mt-3">Edit Player Details</a>
+                        <p style="color: #fff;">If you want to edit your player details, please click on the button
+                            below.</p>
+                        <a href="{{ route('edit-player-details') }}" class="btn btn-outline-light d-block mt-3">Edit
+                            Player Details</a>
                     </div>
                 </div>
             </div>
@@ -473,6 +569,11 @@
         integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
     <script>
         $(document).ready(function() {
+
+            // Jersey number: digits only
+            $('#jersey-number').on('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3);
+            });
 
             // Next to Player
             $('#nextToPlayer').on('click', function() {
@@ -594,4 +695,3 @@
 </body>
 
 </html>
-

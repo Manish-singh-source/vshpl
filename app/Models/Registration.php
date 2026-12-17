@@ -17,6 +17,8 @@ class Registration extends Model
         'team_category',
         'player_roles',
         'tshirt_size',
+        'jersey_number',
+        'jersey_name',
         'agreement',
         'payment',
         'sponsor_pdf',

@@ -21,12 +21,17 @@ class RegistrationController extends Controller
             'wing' => 'required|string|max:255',
             'contact_number' => 'required|regex:/^[0-9]{10}$/',
             'email' => 'nullable|email|max:255|unique:registrations,email',
-            'team_category' => 'required|string|in:Men,Women',
+            'team_category' => 'required|string|in:Men,Women,Kids',
             'player_roles' => 'required|string|min:1',
             'tshirt_size' => 'required|string|in:XS,S,M,L,XL,XXL',
+            'jersey_number' => ['required', 'regex:/^[0-9]{1,3}$/'],
+            'jersey_name' => ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'],
             'agreement' => 'required|in:0,1',
             'sponsor' => 'required|in:0,1',
             'sponsor_pdf' => 'nullable|file|mimes:pdf|max:2048',
+        ], [
+            'jersey_number.regex' => 'Jersey number must be 1 to 3 digits.',
+            'jersey_name.regex' => 'Jersey name can only contain letters, spaces, dots, hyphens and apostrophes.',
         ]);
 
         if ($validator->fails()) {
@@ -66,6 +71,8 @@ class RegistrationController extends Controller
                 'team_category' => $request->team_category,
                 'player_roles' => $request->player_roles,
                 'tshirt_size' => $request->tshirt_size,
+                'jersey_number' => $request->jersey_number,
+                'jersey_name' => strtoupper(trim($request->jersey_name)),
                 'agreement' => $request->agreement,
                 'sponsor_pdf' => $sponsorPdfPath,
             ]);
@@ -232,7 +239,7 @@ class RegistrationController extends Controller
             "Expires"             => "0"
         );
 
-        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Agreement', 'Payment Status');
+        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Agreement', 'Payment Status');
 
         $callback = function () use ($registrations, $columns) {
             $file = fopen('php://output', 'w');
@@ -248,10 +255,12 @@ class RegistrationController extends Controller
                 $row['Team Category']  = $registration->team_category;
                 $row['Player Roles']  = $registration->player_roles;
                 $row['T-Shirt Size']  = $registration->tshirt_size;
+                $row['Jersey Number']  = $registration->jersey_number;
+                $row['Jersey Name']  = $registration->jersey_name;
                 $row['Agreement']  = $registration->agreement ? 'Yes' : 'No';
                 $row['Payment Status']  = ucfirst($registration->payment);
 
-                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Agreement'], $row['Payment Status']));
+                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], $row['Agreement'], $row['Payment Status']));
             }
 
             fclose($file);

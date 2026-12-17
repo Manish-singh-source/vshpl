@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>VSH Cricket Premier League</title>
+    <title>VSH Cricket Premier League 2.0</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/main.png') }}">
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -143,7 +143,7 @@
             top: 20px;
             left: 20px;
             width: 100px;
-            border-radius:5px;
+            border-radius: 5px;
             height: auto;
             z-index: 3;
             filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
@@ -271,17 +271,74 @@
             font-size: 1.2rem;
             text-transform: uppercase;
         }
-        .kj{
+
+        .kj {
             z-index: 1;
         }
-        a{
+
+        a {
             text-decoration: none;
             color: #fff;
         }
-        .pt-50{
+
+        .pt-50 {
             padding-top: 10%;
         }
-        
+
+        /* Season 2.0 title */
+        .season-title {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .season-title h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .season-title h1 .season-version {
+            background: linear-gradient(45deg, #ff4500, #ff6347, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 12px rgba(255, 69, 0, 0.7));
+        }
+
+        .season-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 22px;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #ff4500, #ffd700);
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .season-title h1 {
+                font-size: 1.8rem;
+                letter-spacing: 1px;
+            }
+
+            .season-badge {
+                font-size: 0.85rem;
+                letter-spacing: 2px;
+            }
+        }
+
         /* Team logo positioning at bottom of card */
         .team-logo-container {
             position: absolute;
@@ -290,21 +347,21 @@
             transform: translateX(-50%);
             width: 80px;
             z-index: 2;
-            background: linear-gradient(to top, rgba(255,255,255,0.9), transparent);
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.9), transparent);
         }
-        
+
         .team-logo-container img {
             padding: 2px;
             width: 100%;
             height: auto;
             border-radius: 6px;
         }
-        
+
         /* Player card with overflow hidden for logo */
         .player-card {
             overflow: hidden;
         }
-    
+
         .site-credit {
             position: fixed;
             right: 12px;
@@ -364,56 +421,68 @@
         <div class="container mn">
             <div class="row justify-content-center">
                 <div class="col-md-12">
-                    <div class="player-slider pt-50">
+                    <div class="season-title pt-50">
+                        <h1>VSH Cricket Premier League <span class="season-version">2.0</span></h1>
+                        {{-- <span class="season-badge">Season 2</span> --}}
+                    </div>
+                    <div class="player-slider">
                         <div style="margin-right: 15px;">
                             <div class="card player-card shadow">
-                                <img src="{{ asset('assets/cricket/Untitled design (41).png') }}" class="card-img-top" alt="Player Image">
+                                <img src="{{ asset('assets/cricket/Untitled design (41).png') }}" class="card-img-top"
+                                    alt="Player Image">
                                 <div class="team-logo-container">
                                     <img src="{{ asset('assets/cricket/l4.jpeg') }}" alt="Logo">
                                 </div>
                                 <div class="card-body text-center">
                                     <h5 class="card-title fire-text">HANUMANJI KI SENA</h5>
                                     <button class="btn btn-primary mt-2 view-team-btn" data-bs-toggle="modal"
-                                        data-bs-target="#teamModal1" data-group="group1"><i class="fas fa-users"></i> My Team</button>
+                                        data-bs-target="#teamModal1" data-group="group1"><i class="fas fa-users"></i> My
+                                        Team</button>
                                 </div>
                             </div>
                         </div>
                         <div style="margin-right: 15px;">
                             <div class="card player-card shadow">
-                                <img src="{{ asset('assets/cricket/Untitled design 42.png') }}" class="card-img-top" alt="Player Image">
+                                <img src="{{ asset('assets/cricket/Untitled design 42.png') }}" class="card-img-top"
+                                    alt="Player Image">
                                 <div class="team-logo-container">
                                     <img src="{{ asset('assets/cricket/l1.jpeg') }}" alt="Logo">
                                 </div>
                                 <div class="card-body text-center">
                                     <h5 class="card-title fire-text">ARJUN LAKSHYA</h5>
                                     <button class="btn btn-primary mt-2 view-team-btn" data-bs-toggle="modal"
-                                        data-bs-target="#teamModal2" data-group="group2"><i class="fas fa-users"></i> My Team</button>
+                                        data-bs-target="#teamModal2" data-group="group2"><i class="fas fa-users"></i> My
+                                        Team</button>
                                 </div>
                             </div>
                         </div>
                         <div style="margin-right: 15px;">
                             <div class="card player-card shadow">
-                                <img src="{{ asset('assets/cricket/Untitled design (43).png') }}" class="card-img-top" alt="Player Image">
+                                <img src="{{ asset('assets/cricket/Untitled design (43).png') }}" class="card-img-top"
+                                    alt="Player Image">
                                 <div class="team-logo-container">
                                     <img src="{{ asset('assets/cricket/l3.jpeg') }}" alt="Logo">
                                 </div>
                                 <div class="card-body text-center">
                                     <h5 class="card-title fire-text">VANAR SENA</h5>
                                     <button class="btn btn-primary mt-2 view-team-btn" data-bs-toggle="modal"
-                                        data-bs-target="#teamModal3" data-group="group3"><i class="fas fa-users"></i> My Team</button>
+                                        data-bs-target="#teamModal3" data-group="group3"><i class="fas fa-users"></i> My
+                                        Team</button>
                                 </div>
                             </div>
                         </div>
                         <div>
                             <div class="card player-card shadow">
-                                <img src="{{ asset('assets/cricket/Untitled design (44).png') }}" class="card-img-top" alt="Player Image">
+                                <img src="{{ asset('assets/cricket/Untitled design (44).png') }}" class="card-img-top"
+                                    alt="Player Image">
                                 <div class="team-logo-container">
                                     <img src="{{ asset('assets/cricket/l2.jpeg') }}" alt="Logo">
                                 </div>
                                 <div class="card-body text-center">
                                     <h5 class="card-title fire-text">KRISHNA AVENGERS</h5>
                                     <button class="btn btn-primary mt-2 view-team-btn" data-bs-toggle="modal"
-                                        data-bs-target="#teamModal4" data-group="group4"><i class="fas fa-users"></i> My Team</button>
+                                        data-bs-target="#teamModal4" data-group="group4"><i class="fas fa-users"></i> My
+                                        Team</button>
                                 </div>
                             </div>
                         </div>
@@ -422,7 +491,8 @@
                 <div class="col-md-12 kj mt-5">
                     <!-- Join Form Section -->
                     <div class="join-form-section mb-4">
-                        <div class="card form-card" style="background: rgba(255, 255, 255, 0.9); max-width: 900px; margin: 0 auto;">
+                        <div class="card form-card"
+                            style="background: rgba(255, 255, 255, 0.9); max-width: 900px; margin: 0 auto;">
                             <h4 class="text-center mb-4" style="color: #374778; font-weight: 600;">
                                 <i class="fas fa-user-plus me-2"></i>Join Our Cricket League
                             </h4>
@@ -434,7 +504,9 @@
                                         {{-- <label for="groupName" class="form-label" style="color: #374778; font-weight: 500;">
                                             <i class="fas fa-users me-2"></i>Group Name
                                         </label> --}}
-                                        <select class="form-select" id="groupName" name="group_name" style="border-radius: 10px; border: 1px solid #ddd; padding: 0.75rem;" required>
+                                        <select class="form-select" id="groupName" name="group_name"
+                                            style="border-radius: 10px; border: 1px solid #ddd; padding: 0.75rem;"
+                                            required>
                                             <option value="">Select Team</option>
                                             <option value="group1">HANUMANJI KI SENA</option>
                                             <option value="group2">ARJUN LAKSHYA</option>
@@ -447,21 +519,23 @@
                                         {{-- <label for="userName" class="form-label" style="color: #374778; font-weight: 500;">
                                             <i class="fas fa-user me-2"></i>User Name
                                         </label> --}}
-                                        <input type="text" class="form-control" id="userName" name="user_name" 
-                                            placeholder="Enter your name" 
-                                            style="border-radius: 10px; border: 1px solid #ddd; padding: 0.75rem;" required>
+                                        <input type="text" class="form-control" id="userName" name="user_name"
+                                            placeholder="Enter your name"
+                                            style="border-radius: 10px; border: 1px solid #ddd; padding: 0.75rem;"
+                                            required>
                                     </div>
                                     <div class="col-md-3">
                                         {{-- <label for="profileImage" class="form-label" style="color: #374778; font-weight: 500;">
                                             <i class="fas fa-image me-2"></i>Profile Image
                                         </label> --}}
-                                        <input type="file" class="form-control" id="profileImage" name="profile_image" 
-                                            accept="image/*" 
+                                        <input type="file" class="form-control" id="profileImage"
+                                            name="profile_image" accept="image/*"
                                             style="border-radius: 10px; border: 1px solid #ddd; padding: 0.75rem;">
                                     </div>
                                     <div class="col-md-3">
                                         <div class="text-center">
-                                            <button type="submit" class="btn btn-submit w-100" style="background: linear-gradient(135deg, #374778 0%, #2a3a5c 100%); border-radius: 10px; padding: 0.75rem; font-size: 1rem; font-weight: 600; color: white; margin-top: 10px;">
+                                            <button type="submit" class="btn btn-submit w-100"
+                                                style="background: linear-gradient(135deg, #374778 0%, #2a3a5c 100%); border-radius: 10px; padding: 0.75rem; font-size: 1rem; font-weight: 600; color: white; margin-top: 10px;">
                                                 <i class="fas fa-check-circle me-2"></i>Add ME!
                                             </button>
                                         </div>
@@ -470,12 +544,14 @@
                             </form>
                         </div>
                     </div>
-                    
+
                     <!-- Footer -->
                     <footer class=" text-white text-center py-4">
                         <div class="container">
                             {{-- <p class="mb-2">Phone: 123-456-7890 | 098-765-4321 | 111-222-3333 | 444-555-6666</p> --}}
-                            <p class="mb-0"><a href="mailto:info@veenasmarthomes.com">info@veenasmarthomes.com</a> | <a href="https://veenasmarthomes.com/" target="_blank">www.veenasmarthomes.com</a></p>
+                            <p class="mb-0"><a href="mailto:info@veenasmarthomes.com">info@veenasmarthomes.com</a> |
+                                <a href="https://veenasmarthomes.com/" target="_blank">www.veenasmarthomes.com</a>
+                            </p>
                         </div>
                     </footer>
                 </div>
@@ -499,7 +575,9 @@
                     <div class="row">
                         <div class="col-md-4 text-center">
                             <h6>Team Sponsor</h6>
-                            <img src="{{ asset('assets/cricket/Untitled design (41).png') }}" class="img-fluid" alt="Team Sponsor" style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                            <img src="{{ asset('assets/cricket/Untitled design (41).png') }}" class="img-fluid"
+                                alt="Team Sponsor"
+                                style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
                             <p class="mt-2" style="color: #374778; font-weight: 500;"></p>
                         </div>
                         <div class="col-md-8">
@@ -531,7 +609,9 @@
                     <div class="row">
                         <div class="col-md-4 text-center">
                             <h6>Team Sponsor</h6>
-                            <img src="{{ asset('assets/cricket/Untitled design 42.png') }}" class="img-fluid" alt="Team Sponsor" style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                            <img src="{{ asset('assets/cricket/Untitled design 42.png') }}" class="img-fluid"
+                                alt="Team Sponsor"
+                                style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
                             <p class="mt-2" style="color: #374778; font-weight: 500;"></p>
                         </div>
                         <div class="col-md-8">
@@ -563,7 +643,9 @@
                     <div class="row">
                         <div class="col-md-4 text-center">
                             <h6>Team Sponsor</h6>
-                            <img src="{{ asset('assets/cricket/Untitled design (43).png') }}" class="img-fluid" alt="Team Sponsor" style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                            <img src="{{ asset('assets/cricket/Untitled design (43).png') }}" class="img-fluid"
+                                alt="Team Sponsor"
+                                style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
                             <p class="mt-2" style="color: #374778; font-weight: 500;"></p>
                         </div>
                         <div class="col-md-8">
@@ -595,7 +677,9 @@
                     <div class="row">
                         <div class="col-md-4 text-center">
                             <h6>Team Sponsor</h6>
-                            <img src="{{ asset('assets/cricket/Untitled design (44).png') }}" class="img-fluid" alt="Team Sponsor" style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+                            <img src="{{ asset('assets/cricket/Untitled design (44).png') }}" class="img-fluid"
+                                alt="Team Sponsor"
+                                style="max-width: 150px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
                             <p class="mt-2" style="color: #374778; font-weight: 500;"></p>
                         </div>
                         <div class="col-md-8">
@@ -618,18 +702,17 @@
     <!-- jQuery, Bootstrap and Slick JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
-        crossorigin="anonymous"></script>
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous">
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             $('.player-slider').slick({
                 slidesToShow: 4,
                 slidesToScroll: 1,
                 autoplay: true,
                 autoplaySpeed: 2000,
-                responsive: [
-                    {
+                responsive: [{
                         breakpoint: 992,
                         settings: {
                             slidesToShow: 2,
@@ -652,36 +735,46 @@
             var groupName = $(this).data('group');
             var modalId = $(this).data('bs-target');
             var teamMembersContainer = $(modalId).find('.modal-body .row[id^="teamMembers"]');
-            
+
             // Show loading spinner
-            teamMembersContainer.html('<div class="col-12 text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>');
-            
+            teamMembersContainer.html(
+                '<div class="col-12 text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>'
+            );
+
             // Fetch Team Player from server
             $.ajax({
-                url: '{{ route("team.members") }}',
+                url: '{{ route('team.members') }}',
                 type: 'GET',
-                data: { group_name: groupName },
+                data: {
+                    group_name: groupName
+                },
                 success: function(response) {
                     if (response.success && response.data.length > 0) {
                         var membersHtml = '';
                         response.data.forEach(function(member, index) {
-                            var profileImage = member.profile_image ? 
-                                '{{ asset('') }}' + member.profile_image : 
+                            var profileImage = member.profile_image ?
+                                '{{ asset('') }}' + member.profile_image :
                                 '{{ asset('assets/cricket/team.png') }}';
-                            
+
                             membersHtml += '<div class="col-3 mb-3 text-center">' +
-                                '<img src="' + profileImage + '" class="rounded-circle" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #374778; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"' +
+                                '<img src="' + profileImage +
+                                '" class="rounded-circle" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #374778; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"' +
                                 'alt="' + member.user_name + '">' +
-                                '<p class="mt-2" style="font-size: 13px; color: #374778; font-weight: 500; margin-bottom: 0;">' + member.user_name + '</p>' +
+                                '<p class="mt-2" style="font-size: 13px; color: #374778; font-weight: 500; margin-bottom: 0;">' +
+                                member.user_name + '</p>' +
                                 '</div>';
                         });
                         teamMembersContainer.html(membersHtml);
                     } else {
-                        teamMembersContainer.html('<div class="col-12 text-center py-4"><p class="text-muted">No members found in this team yet.</p></div>');
+                        teamMembersContainer.html(
+                            '<div class="col-12 text-center py-4"><p class="text-muted">No members found in this team yet.</p></div>'
+                        );
                     }
                 },
                 error: function() {
-                    teamMembersContainer.html('<div class="col-12 text-center py-4"><p class="text-danger">Error loading Team Player.</p></div>');
+                    teamMembersContainer.html(
+                        '<div class="col-12 text-center py-4"><p class="text-danger">Error loading Team Player.</p></div>'
+                    );
                 }
             });
         });
@@ -689,15 +782,15 @@
         // Handle Join Form Submission
         $('#joinForm').on('submit', function(e) {
             e.preventDefault();
-            
+
             var formData = new FormData(this);
             var submitBtn = $(this).find('button[type="submit"]');
             var originalBtnText = submitBtn.html();
-            
+
             submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Joining...');
-            
+
             $.ajax({
-                url: '{{ route("team.join") }}',
+                url: '{{ route('team.join') }}',
                 type: 'POST',
                 data: formData,
                 processData: false,
