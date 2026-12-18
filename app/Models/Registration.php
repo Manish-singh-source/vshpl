@@ -19,8 +19,26 @@ class Registration extends Model
         'tshirt_size',
         'jersey_number',
         'jersey_name',
+        'is_owner',
         'agreement',
         'payment',
         'sponsor_pdf',
+        'payment_screenshot',
+        'women_details',
+        'kids_details',
+        'additional_jerseys',
+        'food_coupon_quantity',
+        'additional_jersey_quantity',
+        'registration_fee',
+        'total_amount',
+        'payment_method',
+    ];
+
+    protected $casts = [
+        'women_details' => 'array',
+        'kids_details' => 'array',
+        'additional_jerseys' => 'array',
+        'is_owner' => 'boolean',
+        'agreement' => 'boolean',
     ];
 }

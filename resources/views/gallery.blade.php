@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cricket Album</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/cricket/vsh-logo-cricket.png') }}">
     <style>
     /* Reset & base */
     * {
@@ -380,11 +381,18 @@
             min-height: 44px;
         }
     }
+        .cricket-brand-logo {
+            display: block;
+            width: min(150px, 38vw);
+            height: auto;
+            margin: 0 auto 12px;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35));
+        }
     </style>
 </head>
 
 <body>
-
+    <img src="{{ asset('assets/cricket/vsh-logo-cricket.png') }}" alt="VSH Cricket Premier League" class="cricket-brand-logo">
     <h1 class="title">Game of Champions</h1>
 
     <div class="buttons">

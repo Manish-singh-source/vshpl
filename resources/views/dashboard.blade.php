@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/main.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/cricket/vsh-logo-cricket.png') }}">
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
@@ -133,7 +133,7 @@
                 left: 10px;
             }
         }
-    
+
         .site-credit {
             position: fixed;
             right: 12px;
@@ -173,6 +173,235 @@
             -webkit-text-fill-color: transparent;
         }
 
+        .dashboard-shell {
+            position: relative;
+            z-index: 2;
+            padding: 5.5rem 0 3rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .dashboard-kicker {
+            color: #ffcc00;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .dashboard-header h1 {
+            margin: .25rem 0 0;
+            color: #fff;
+            font-size: clamp(1.7rem, 3vw, 2.5rem);
+            font-weight: 700;
+        }
+
+        .dashboard-header p {
+            margin: .35rem 0 0;
+            color: rgba(255, 255, 255, .62);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .stat-card {
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 16px;
+            background: rgba(8, 19, 34, .78);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .16);
+        }
+
+        .stat-card .stat-label {
+            color: rgba(255, 255, 255, .58);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .stat-card .stat-value {
+            display: block;
+            margin-top: .25rem;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .table-card {
+            background: rgba(7, 18, 31, .88);
+            border: 1px solid rgba(255, 255, 255, .13);
+            padding: 1.25rem;
+        }
+
+        .table-card .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .table-card h2 {
+            margin: 0;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+
+        .table-card .table-responsive {
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .table {
+            margin: 0;
+            font-size: .83rem;
+            vertical-align: middle;
+        }
+
+        .table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #173b5c;
+            border-color: rgba(255, 255, 255, .12);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-size: .68rem;
+        }
+
+        .table td {
+            background: rgba(7, 18, 31, .72);
+            border-color: rgba(255, 255, 255, .08);
+            color: rgba(255, 255, 255, .82);
+        }
+
+        .table tbody tr:hover td {
+            background: rgba(255, 204, 0, .08);
+        }
+
+        .table td:nth-child(3) {
+            min-width: 150px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .3rem .55rem;
+            border-radius: 999px;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .payment-badge.cash {
+            background: rgba(25, 211, 136, .14);
+            color: #50e3a7;
+        }
+
+        .payment-badge.qr {
+            background: rgba(72, 159, 255, .14);
+            color: #72b9ff;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: .3rem .55rem;
+            border-radius: 999px;
+            background: rgba(255, 204, 0, .13);
+            color: #ffda4d;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .edit-btn {
+            border-color: rgba(255, 204, 0, .45);
+            color: #ffda4d;
+        }
+
+        .edit-btn i {
+            color: inherit !important;
+        }
+
+        .dt-container,
+        .dt-container .dt-length,
+        .dt-container .dt-search,
+        .dt-container .dt-info {
+            color: rgba(255, 255, 255, .78) !important;
+        }
+
+        .dt-container {
+            padding-top: .9rem;
+        }
+
+        .dt-container label {
+            color: rgba(255, 255, 255, .78) !important;
+        }
+
+        .dt-container select,
+        .dt-container input {
+            background: #102438 !important;
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, .22) !important;
+            border-radius: 8px !important;
+            padding: .35rem .55rem !important;
+        }
+
+        .dt-container .dt-paging .dt-paging-button {
+            color: rgba(255, 255, 255, .8) !important;
+            border-color: rgba(255, 255, 255, .16) !important;
+        }
+
+        .dt-container .dt-paging .dt-paging-button.current {
+            background: #ffcc00 !important;
+            color: #102438 !important;
+            border-color: #ffcc00 !important;
+        }
+
+        @media (max-width: 900px) {
+            .stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-shell {
+                padding-top: 4.5rem;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .table-card {
+                padding: .75rem;
+            }
+
+            .table-card .table-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
         @media (max-width: 768px) {
             .site-credit {
                 font-size: 11px;
@@ -187,16 +416,41 @@
     <!-- Hero Section -->
     <div class="hero">
         <!-- Logo in top right -->
-        <img src="{{ asset('assets/logo1.png') }}" class="logo" alt="Company Logo">
-        <div class="container">
+        <img src="{{ asset('assets/cricket/vsh-logo-cricket.png') }}" class="logo" alt="VSH Cricket Premier League">
+        <div class="container dashboard-shell">
             <div class="row justify-content-center">
                 <div class="col-12">
+                    @php
+                        $totalRegistrations = $registrations->count();
+                        $cashRegistrations = $registrations->where('payment_method', 'cash')->count();
+                        $qrRegistrations = $registrations->where('payment_method', 'qr')->count();
+                        $totalCollection = $registrations->sum('total_amount');
+                    @endphp
+                    <div class="dashboard-header">
+                        <div>
+                            <div class="dashboard-kicker">VSHPL 2.0 · Admin</div>
+                            <h1>VSHPL Registration Dashboard</h1>
+                            <p>Manage players, guests, jerseys and payments.</p>
+                        </div>
+                        <a href="{{ route('export.registrations.list') }}" class="btn btn-warning"><i
+                                class="fas fa-file-csv me-1"></i> Export CSV</a>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-card"><span class="stat-label">Registrations</span><span
+                                class="stat-value">{{ $totalRegistrations }}</span></div>
+                        <div class="stat-card"><span class="stat-label">Cash payments</span><span
+                                class="stat-value">{{ $cashRegistrations }}</span></div>
+                        <div class="stat-card"><span class="stat-label">QR payments</span><span
+                                class="stat-value">{{ $qrRegistrations }}</span></div>
+                        <div class="stat-card"><span class="stat-label">Expected collection</span><span
+                                class="stat-value">Rs {{ number_format($totalCollection) }}</span></div>
+                    </div>
                     <!-- Table Card -->
                     <div class="table-card">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h2>Player Dashboard</h2>
-                            <a href="{{ route('export.registrations.list') }}" class="btn btn-primary">Download as
-                                CSV</a>
+                        <div class="table-toolbar">
+                            <div>
+                                <h2>All registrations</h2><small class="text-white-50">Payment status is verified and updated by the admin.</small>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table id="example" class="table table-striped">
@@ -214,9 +468,17 @@
                                         <th>T-Shirt Size</th>
                                         <th>Jersey No.</th>
                                         <th>Jersey Name</th>
+                                        <th>Women</th>
+                                        <th>Kids</th>
+                                        <th>Additional Jerseys</th>
+                                        <th>Food Coupons</th>
+                                        <th>Total Amount</th>
+                                        <th>Payment Method</th>
+                                        <th>Owner</th>
                                         <th>Agreement</th>
                                         <th>Payment Status</th>
                                         <th>Sponsor PDF</th>
+                                        <th>Payment Proof</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -246,8 +508,45 @@
                                             <td>{{ $registration->tshirt_size }}</td>
                                             <td>{{ $registration->jersey_number }}</td>
                                             <td>{{ $registration->jersey_name }}</td>
+                                            <td>
+                                                @forelse (($registration->women_details ?? []) as $woman)
+                                                    {{ $woman['name'] ?? '-' }} ({{ $woman['jersey_size'] ?? '-' }},
+                                                    #{{ $woman['jersey_number'] ?? '-' }})@if (!$loop->last)
+                                                        ,
+                                                    @endif
+                                                @empty —
+                                                @endforelse
+                                            </td>
+                                            <td>
+                                                @forelse (($registration->kids_details ?? []) as $kid)
+                                                    {{ $kid['name'] ?? '-' }} ({{ $kid['age'] ?? '-' }} yrs,
+                                                    {{ $kid['jersey_size'] ?? '-' }},
+                                                    #{{ $kid['jersey_number'] ?? '-' }})@if (!$loop->last)
+                                                        ,
+                                                    @endif
+                                                @empty —
+                                                @endforelse
+                                            </td>
+                                            <td>
+                                                @forelse (($registration->additional_jerseys ?? []) as $jersey)
+                                                    {{ $jersey['jersey_name'] ?? '-' }}
+                                                    ({{ $jersey['jersey_size'] ?? '-' }},
+                                                    #{{ $jersey['jersey_number'] ?? '-' }})@if (!$loop->last)
+                                                        ,
+                                                    @endif
+                                                @empty —
+                                                @endforelse
+                                            </td>
+                                            <td>{{ $registration->food_coupon_quantity ?? 1 }}</td>
+                                            <td>Rs {{ number_format($registration->total_amount ?? 1000) }}</td>
+                                            <td><span
+                                                    class="payment-badge {{ ($registration->payment_method ?? 'qr') === 'cash' ? 'cash' : 'qr' }}"><i
+                                                        class="fas {{ ($registration->payment_method ?? 'qr') === 'cash' ? 'fa-money-bill-wave' : 'fa-qrcode' }}"></i>{{ strtoupper($registration->payment_method ?? 'qr') }}</span>
+                                            </td>
+                                            <td>{{ $registration->is_owner ? 'Yes' : 'No' }}</td>
                                             <td>{{ $registration->agreement ? 'Yes' : 'No' }}</td>
-                                            <td class="text-success">{{ ucfirst($registration->payment) }}</td>
+                                            <td><span class="status-badge">{{ ucfirst($registration->payment) }}</span>
+                                            </td>
                                             <td>
                                                 @if ($registration->sponsor_pdf)
                                                     <a href="{{ asset($registration->sponsor_pdf) }}"
@@ -257,9 +556,18 @@
                                                 @endif
                                             </td>
                                             <td>
+                                                @if ($registration->payment_screenshot)
+                                                    <a href="{{ asset($registration->payment_screenshot) }}"
+                                                        target="_blank">View Proof</a>
+                                                @else
+                                                    No Proof
+                                                @endif
+                                            </td>
+                                            <td>
                                                 <button class="btn btn-sm btn-outline-light edit-btn"
                                                     data-id="{{ $registration->id }}"
                                                     data-payment="{{ $registration->payment }}"
+                                                    data-payment-method="{{ $registration->payment_method ?? 'qr' }}"
                                                     data-tshirt_size="{{ $registration->tshirt_size }}">
                                                     <i class="fas fa-edit" style="color: #000000;"></i>
                                                 </button>
@@ -294,17 +602,7 @@
                                     <option value="pending">Pending</option>
                                     <option value="done">Done</option>
                                 </select>
-                            </div>
-                            <div class="mb-3">
-                                <label for="tshirtSize" class="form-label">T-Shirt Size</label>
-                                <select class="form-select" id="tshirtSize" name="tshirt_size" required>
-                                    <option value="XS">XS</option>
-                                    <option value="S">S</option>
-                                    <option value="M">M</option>
-                                    <option value="L">L</option>
-                                    <option value="XL">XL</option>
-                                    <option value="XXL">XXL</option>
-                                </select>
+                                <small id="paymentStatusHint" class="text-muted d-block mt-2"></small>
                             </div>
                         </form>
                     </div>
@@ -329,15 +627,17 @@
 
 
         let currentId = null;
+        let currentPaymentMethod = 'qr';
 
         // Handle edit button click
         $(document).on('click', '.edit-btn', function() {
             currentId = $(this).data('id');
             const currentPayment = $(this).data('payment');
-            const currentTshirtSize = $(this).data('tshirt_size');
+            currentPaymentMethod = $(this).data('payment-method') || 'qr';
 
-            $('#paymentStatus').val(currentPayment);
-            $('#tshirtSize').val(currentTshirtSize);
+            $('#paymentStatus').val(String(currentPayment || '').toLowerCase()).prop('disabled', false);
+            $('#paymentStatusHint').text('Admin verification: changing the status to Done sends a confirmation email to the participant.');
+            $('#saveChanges').prop('disabled', false);
             $('#editModal').modal('show');
         });
 
@@ -346,7 +646,7 @@
             const id = $(this).data('id');
             if (confirm('Are you sure you want to delete this registration?')) {
                 $.ajax({
-                    url: `/vshpl/delete/${id}`,
+                    url: '{{ url('/vshpl/delete') }}/' + id,
                     type: 'DELETE',
                     data: {
                         _token: '{{ csrf_token() }}'
@@ -368,17 +668,17 @@
         // Handle save button click
         $('#saveChanges').on('click', function() {
             const payment = $('#paymentStatus').val();
-            const tshirt_size = $('#tshirtSize').val();
             if (!currentId) return;
 
+            const requestData = {
+                _token: '{{ csrf_token() }}'
+            };
+            requestData.payment = payment;
+
             $.ajax({
-                url: `/vshpl/update-registration/${currentId}`,
+                url: '{{ url('/vshpl/update-registration') }}/' + currentId,
                 type: 'PUT',
-                data: {
-                    payment: payment,
-                    tshirt_size: tshirt_size,
-                    _token: '{{ csrf_token() }}'
-                },
+                data: requestData,
                 success: function(response) {
                     if (response.success) {
                         $('#editModal').modal('hide');
@@ -388,7 +688,10 @@
                     }
                 },
                 error: function(xhr) {
-                    alert('Error updating registration');
+                    const response = xhr.responseJSON || {};
+                    const validationErrors = response.errors ? Object.values(response.errors).flat()
+                        .join('\n') : '';
+                    alert(validationErrors || response.message || 'Error updating registration');
                 }
             });
         });
@@ -400,4 +703,3 @@
 </body>
 
 </html>
-
