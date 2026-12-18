@@ -176,7 +176,15 @@
         .dashboard-shell {
             position: relative;
             z-index: 2;
+            width: 100%;
+            min-width: 0;
             padding: 5.5rem 0 3rem;
+        }
+
+        .table-card,
+        .table-card .table-responsive {
+            max-width: 100%;
+            min-width: 0;
         }
 
         .dashboard-header {
@@ -373,6 +381,16 @@
         }
 
         @media (max-width: 900px) {
+            .logo {
+                width: 100px;
+                top: 12px;
+                left: 12px;
+            }
+
+            .dashboard-shell {
+                padding-top: 8rem;
+            }
+
             .stat-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -384,8 +402,26 @@
         }
 
         @media (max-width: 576px) {
+            .logo {
+                width: 85px;
+                top: 10px;
+                left: 10px;
+            }
+
             .dashboard-shell {
-                padding-top: 4.5rem;
+                padding-top: 7rem;
+            }
+
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stat-card {
+                padding: .85rem .9rem;
+            }
+
+            .stat-card .stat-value {
+                font-size: 1.25rem;
             }
 
             .stat-grid {
