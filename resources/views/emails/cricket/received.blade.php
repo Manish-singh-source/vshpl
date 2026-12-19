@@ -64,7 +64,7 @@
     {{-- Player details --}}
     <p style="{{ $heading }}">Player details</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td style="{{ $label }}">Full name</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
+        <tr><td style="{{ $label }}">Player's full name</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
         <tr><td style="{{ $label }}">Flat / Wing</td><td style="{{ $value }}">{{ $r->house_number }}, Wing {{ $r->wing }}</td></tr>
         <tr><td style="{{ $label }}">Mobile</td><td style="{{ $value }}">{{ $r->contact_number }}</td></tr>
         <tr><td style="{{ $label }}">Email</td><td style="{{ $value }}">{{ $r->email }}</td></tr>
@@ -74,7 +74,7 @@
         @if ($r->is_owner)
             <tr><td style="{{ $label }}">Team owner</td><td style="{{ $value }}">Yes</td></tr>
         @endif
-        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $r->food_coupon_quantity }}</td></tr>
+        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $foodCoupons }}<br><span style="color:#9ca3af; font-weight:400; font-size:12px;">1 included + additional bought{{ count($women) + count($kids) ? ' + 1 per woman / kid' : '' }}</span></td></tr>
     </table>
 
     {{-- Guests & extra jerseys --}}

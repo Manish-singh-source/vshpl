@@ -242,9 +242,45 @@ class RegistrationController extends Controller
 
     public function update(Request $request, $id)
     {
+        $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
+        $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
+        $size = 'required|in:XS,S,M,L,XL,XXL';
+
         $validator = Validator::make($request->all(), [
             'payment' => 'sometimes|required|in:pending,done,Pending,Done',
-            'tshirt_size' => 'sometimes|required|string|in:XS,S,M,L,XL,XXL',
+            'payment_method' => 'sometimes|required|in:qr,cash',
+            'full_name' => 'sometimes|required|string|max:255',
+            'house_number' => 'sometimes|required|string|max:255',
+            'wing' => 'sometimes|required|string|max:255',
+            'contact_number' => 'sometimes|required|regex:/^[0-9]{10}$/',
+            'email' => 'sometimes|required|email|max:255|unique:registrations,email,' . (int) $id,
+            'team_category' => 'sometimes|required|string|max:50',
+            'player_roles' => 'sometimes|required|string|max:255',
+            'tshirt_size' => 'sometimes|' . $size,
+            'jersey_number' => array_merge(['sometimes'], $jerseyNumber),
+            'jersey_name' => array_merge(['sometimes'], $jerseyName),
+            'is_owner' => 'sometimes|boolean',
+            'food_coupon_quantity' => 'sometimes|required|integer|min:1|max:10',
+            'women_details' => 'sometimes|array|max:20',
+            'women_details.*.name' => 'required|string|max:255',
+            'women_details.*.jersey_size' => $size,
+            'women_details.*.jersey_name' => $jerseyName,
+            'women_details.*.jersey_number' => $jerseyNumber,
+            'kids_details' => 'sometimes|array|max:20',
+            'kids_details.*.name' => 'required|string|max:255',
+            'kids_details.*.age' => 'required|integer|min:1|max:18',
+            'kids_details.*.jersey_size' => $size,
+            'kids_details.*.jersey_name' => $jerseyName,
+            'kids_details.*.jersey_number' => $jerseyNumber,
+            'additional_jerseys' => 'sometimes|array|max:20',
+            'additional_jerseys.*.jersey_size' => $size,
+            'additional_jerseys.*.jersey_name' => $jerseyName,
+            'additional_jerseys.*.jersey_number' => $jerseyNumber,
+        ], [
+            'contact_number.regex' => 'Contact number must be exactly 10 digits.',
+            'email.unique' => 'Another registration already uses this email.',
+            'jersey_number.regex' => 'Jersey number must be 1 to 3 digits.',
+            'jersey_name.regex' => 'Jersey name can only contain letters, spaces, dots, hyphens and apostrophes.',
         ]);
 
         if ($validator->fails()) {
@@ -263,6 +299,35 @@ class RegistrationController extends Controller
             $previousPayment = $registration->payment;
             if (array_key_exists('payment', $validatedData)) {
                 $validatedData['payment'] = ucfirst(strtolower($validatedData['payment']));
+            }
+
+            // Normalise jersey names to upper case, like the registration form does
+            $upper = fn ($rows) => array_values(array_map(function ($row) {
+                $row['jersey_name'] = strtoupper(trim($row['jersey_name']));
+                return $row;
+            }, $rows ?? []));
+            if (isset($validatedData['jersey_name'])) {
+                $validatedData['jersey_name'] = strtoupper(trim($validatedData['jersey_name']));
+            }
+            foreach (['women_details', 'kids_details', 'additional_jerseys'] as $listKey) {
+                if (array_key_exists($listKey, $validatedData)) {
+                    $validatedData[$listKey] = $upper($validatedData[$listKey]);
+                }
+            }
+
+            // Recalculate the amount whenever anything that affects it was edited
+            if (array_intersect_key($validatedData, array_flip(['women_details', 'kids_details', 'additional_jerseys', 'food_coupon_quantity']))) {
+                $women = $validatedData['women_details'] ?? $registration->women_details ?? [];
+                $kids = $validatedData['kids_details'] ?? $registration->kids_details ?? [];
+                $extraJerseys = $validatedData['additional_jerseys'] ?? $registration->additional_jerseys ?? [];
+                $food = (int) ($validatedData['food_coupon_quantity'] ?? $registration->food_coupon_quantity ?? 1);
+                $fee = (int) ($registration->registration_fee ?: 1000);
+
+                $validatedData['additional_jersey_quantity'] = count($extraJerseys);
+                $validatedData['total_amount'] = $fee
+                    + (count($women) + count($kids)) * 500
+                    + max(0, $food - 1) * 250
+                    + count($extraJerseys) * 250;
             }
 
             if (empty($validatedData)) {
@@ -327,7 +392,7 @@ class RegistrationController extends Controller
             "Expires"             => "0"
         );
 
-        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Owner', 'Agreement', 'Payment Status', 'Payment Proof');
+        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Agreement', 'Payment Status', 'Payment Proof');
 
         $callback = function () use ($registrations, $columns) {
             $file = fopen('php://output', 'w');
@@ -349,7 +414,7 @@ class RegistrationController extends Controller
                 $row['Agreement']  = $registration->agreement ? 'Yes' : 'No';
                 $row['Payment Status']  = ucfirst($registration->payment);
 
-                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->food_coupon_quantity, $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : ''));
+                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : ''));
             }
 
             fclose($file);

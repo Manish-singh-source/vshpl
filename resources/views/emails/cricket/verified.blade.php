@@ -53,7 +53,7 @@
     {{-- Summary --}}
     <p style="margin:26px 0 10px; font-size:13px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#ff5a1f;">Your registration</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td style="{{ $label }}">Player</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
+        <tr><td style="{{ $label }}">Player's full name</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
         <tr><td style="{{ $label }}">Flat / Wing</td><td style="{{ $value }}">{{ $r->house_number }}, Wing {{ $r->wing }}</td></tr>
         <tr><td style="{{ $label }}">Playing role</td><td style="{{ $value }}">{{ $r->player_roles }}</td></tr>
         <tr><td style="{{ $label }}">Jersey</td><td style="{{ $value }}">{{ $r->jersey_name }} &nbsp;#{{ $r->jersey_number }} &nbsp;&middot;&nbsp; Size {{ $r->tshirt_size }}</td></tr>
@@ -63,6 +63,6 @@
         @if (count($extraJerseys))
             <tr><td style="{{ $label }}">Additional jerseys</td><td style="{{ $value }}">{{ count($extraJerseys) }}</td></tr>
         @endif
-        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $r->food_coupon_quantity }}</td></tr>
+        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $foodCoupons }}<br><span style="color:#9ca3af; font-weight:400; font-size:12px;">1 included + additional bought{{ count($women) + count($kids) ? ' + 1 per woman / kid' : '' }}</span></td></tr>
     </table>
 @endsection

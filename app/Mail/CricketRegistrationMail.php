@@ -54,6 +54,7 @@ class CricketRegistrationMail extends Mailable
                 'women' => $this->registration->women_details ?? [],
                 'kids' => $this->registration->kids_details ?? [],
                 'extraJerseys' => $this->registration->additional_jerseys ?? [],
+                'foodCoupons' => $this->foodCoupons(),
                 'contactEmail' => config('mail.cricket_from.address'),
                 'logoPath' => public_path('assets/cricket/vsh-logo-cricket.png'),
             ],
@@ -63,6 +64,12 @@ class CricketRegistrationMail extends Mailable
     private function isCash(): bool
     {
         return strtolower((string) $this->registration->payment_method) === 'cash';
+    }
+
+    /** Food coupons, e.g. "1 + 2 + 1 (guests) = 4 total". */
+    private function foodCoupons(): string
+    {
+        return $this->registration->foodCoupons()['label'];
     }
 
     /** Line items of the payment summary: [label, amount]. */

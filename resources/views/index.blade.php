@@ -1908,7 +1908,9 @@
                                         </div>
                                         <div class="summary-card"
                                             style="margin:16px 0;padding:14px;border-radius:12px;background:rgba(255,255,255,.08)">
-                                            Total payable: <strong id="totalAmount">Rs 1,000</strong><small
+                                            Total payable: <strong id="totalAmount">Rs 1,000</strong>
+                                            <span class="d-block" style="margin-top:4px">Food coupons: <strong
+                                                    id="foodCouponSummary">1 + 0 = 1 total</strong></span><small
                                                 class="d-block">Men registration Rs 1,000 includes one jersey and one
                                                 food coupon. Each woman/kid adds Rs 250 jersey + Rs 250 food.</small>
                                         </div>
@@ -2291,6 +2293,10 @@
                 var total = 1000 + (womenCount + kidsCount) * 500 + (+$('#foodCouponQuantity').val() - 1) * 250 + (+
                     $('#additionalJerseyQuantity').val() * 250);
                 $('#totalAmount, #cashAmount, #qrAmount').text('Rs ' + total.toLocaleString('en-IN'));
+                var extraFood = +$('#foodCouponQuantity').val() - 1;
+                var guests = womenCount + kidsCount;
+                $('#foodCouponSummary').text('1 + ' + extraFood + (guests ? ' + ' + guests + ' (guests)' : '') +
+                    ' = ' + (1 + extraFood + guests) + ' total');
             }
             $('#additionalJerseyQuantity').on('change', function() {
                 updateExtras(false, false, true);
@@ -2392,6 +2398,7 @@
                 $('#addKidBtn').hide();
                 $('.field').removeClass('invalid');
                 updateJersey();
+                updateExtras();
                 showStep('basic');
             }
 
