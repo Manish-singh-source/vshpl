@@ -49,6 +49,17 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Dedicated Gmail account for VSHPL cricket registration emails
+        'cricket' => [
+            'transport' => 'smtp',
+            'host' => env('CRICKET_MAIL_HOST', 'smtp.gmail.com'),
+            'port' => env('CRICKET_MAIL_PORT', 587),
+            'username' => env('CRICKET_MAIL_USERNAME'),
+            'password' => env('CRICKET_MAIL_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
@@ -113,6 +124,12 @@ return [
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
+    ],
+
+    // "From" used by the cricket mailer
+    'cricket_from' => [
+        'address' => env('CRICKET_MAIL_FROM_ADDRESS', env('CRICKET_MAIL_USERNAME')),
+        'name' => env('CRICKET_MAIL_FROM_NAME', 'VSHPL Cricket'),
     ],
 
 ];

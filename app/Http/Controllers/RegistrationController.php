@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Laravolt\Avatar\Avatar;
+use App\Mail\CricketRegistrationMail;
 use App\Models\Registration;
 use App\Models\Team;
 use Illuminate\Http\Request;
@@ -149,56 +150,10 @@ class RegistrationController extends Controller
                 'payment_method' => $request->payment_method,
             ]);
 
-            if ($request->payment_method === 'cash' && $request->filled('email')) {
-                $womenCount = count($women);
-                $kidsCount = count($kids);
-                $additionalFoodCoupons = max(0, (int) $request->food_coupon_quantity - 1);
-                $womenAmount = $womenCount * 500;
-                $kidsAmount = $kidsCount * 500;
-                $additionalJerseyAmount = (int) $request->additional_jersey_quantity * 250;
-                $additionalFoodAmount = $additionalFoodCoupons * 250;
-                $womanLines = collect($women)->map(function ($woman) {
-                    return "{$woman['name']} - Jersey {$woman['jersey_name']} / Size {$woman['jersey_size']} / #{$woman['jersey_number']}";
-                })->implode("\n  ");
-                $kidLines = collect($kids)->map(function ($kid) {
-                    return "{$kid['name']} ({$kid['age']} yrs) - Jersey {$kid['jersey_name']} / Size {$kid['jersey_size']} / #{$kid['jersey_number']}";
-                })->implode("\n  ");
-                $additionalJerseyLines = collect($additionalJerseys)->map(function ($jersey) {
-                    return "Jersey {$jersey['jersey_name']} / Size {$jersey['jersey_size']} / #{$jersey['jersey_number']}";
-                })->implode("\n  ");
-                $womanLines = $womanLines ?: 'None';
-                $kidLines = $kidLines ?: 'None';
-                $additionalJerseyLines = $additionalJerseyLines ?: 'None';
-                $emailBody = "Hello {$registration->full_name},\n\n"
-                    . "Thank you for registering for the VSHPL Cricket Registration.\n\n"
-                    . "Reservation code: {$registration->customer_code}\n\n"
-                    . "Payment breakdown:\n\n"
-                    . "Jersey and food selections:\n"
-                    . "- Main jersey: {$registration->jersey_name} / Size {$registration->tshirt_size} / #{$registration->jersey_number} (included)\n"
-                    . "- Women:\n  {$womanLines}\n"
-                    . "- Kids:\n  {$kidLines}\n"
-                    . "- Additional jerseys:\n  {$additionalJerseyLines}\n"
-                    . "- Food coupons selected: {$request->food_coupon_quantity} total (1 included + {$additionalFoodCoupons} additional)\n\n"
-                    . "Charges:\n"
-                    . "- Base cricket registration: Rs 1,000\n"
-                    . "- Included jersey: 1\n"
-                    . "- Included food coupon: 1\n"
-                    . "- Women registered: {$womenCount} x Rs 500 = Rs {$womenAmount}\n"
-                    . "- Kids registered: {$kidsCount} x Rs 500 = Rs {$kidsAmount}\n"
-                    . "- Additional jerseys: {$request->additional_jersey_quantity} x Rs 250 = Rs {$additionalJerseyAmount}\n"
-                    . "- Additional food coupons: {$additionalFoodCoupons} x Rs 250 = Rs {$additionalFoodAmount}\n\n"
-                    . "Total amount payable in cash: Rs {$totalAmount}\n\n"
-                    . "Please pay this amount in cash to complete your cricket registration.\n\n"
-                    . "Regards,\n"
-                    . "VSHPL Cricket Team\n"
-                    . "support@technofra.com";
-
-                Mail::raw($emailBody, function ($message) use ($request) {
-                    $message->to($request->email)->subject('VSHPL Cricket Registration - Cash Payment Required');
-                });
-            }
-
             DB::commit();
+
+            // Email 1: registration details (cash = payment pending, QR = under verification)
+            $this->sendCricketMail($registration, CricketRegistrationMail::RECEIVED);
 
             return response()->json([
                 'success' => true,
@@ -322,23 +277,8 @@ class RegistrationController extends Controller
             if (($validatedData['payment'] ?? null) === 'Done'
                 && $previousPayment !== 'Done'
                 && $registration->email) {
-                try {
-                    Mail::raw(
-                        "Hello {$registration->full_name},\n\n"
-                        . "Your VSHPL Cricket Registration is successful and has been verified.\n\n"
-                        . "Reservation code: {$registration->customer_code}\n"
-                        . "Payment status: Done\n\n"
-                        . "Thank you for registering.\n\n"
-                        . "Regards,\nVSHPL Cricket Team\n"
-                        . "support@technofra.com",
-                        function ($message) use ($registration) {
-                            $message->to($registration->email)
-                                ->subject('VSHPL Cricket Registration Verified');
-                        }
-                    );
-                } catch (\Throwable $mailException) {
-                    Log::error('Registration verification email failed: ' . $mailException->getMessage());
-                }
+                // Email 2: final confirmation once payment is verified
+                $this->sendCricketMail($registration, CricketRegistrationMail::VERIFIED);
             }
 
             return response()->json([
@@ -487,6 +427,20 @@ class RegistrationController extends Controller
                 'success' => false,
                 'message' => 'Error updating player details'
             ], 500);
+        }
+    }
+
+    /** Send a VSHPL cricket email from the cricket Gmail account; failures are logged, never thrown. */
+    private function sendCricketMail(Registration $registration, string $type): void
+    {
+        if (!$registration->email) {
+            return;
+        }
+
+        try {
+            Mail::mailer('cricket')->to($registration->email)->send(new CricketRegistrationMail($registration, $type));
+        } catch (\Throwable $e) {
+            Log::error("Cricket {$type} email failed for {$registration->customer_code}: " . $e->getMessage());
         }
     }
 }

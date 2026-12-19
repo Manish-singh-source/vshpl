@@ -224,6 +224,163 @@
             color: #0b1222;
         }
 
+        /* ---------- Category selection ---------- */
+        .category-select {
+            position: relative;
+            margin: 1.2rem auto 0;
+            text-align: left;
+        }
+
+        .category-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .category-title {
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .category-title .req {
+            color: var(--orange);
+        }
+
+        .category-hint {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+
+        .category-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.85rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin: 0;
+        }
+
+        .category-card:hover {
+            border-color: rgba(255, 204, 0, 0.5);
+        }
+
+        .category-card input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .category-card .cat-box {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            font-size: 0.65rem;
+            color: transparent;
+            transition: all 0.2s;
+        }
+
+        .category-card .cat-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .category-card .cat-text small {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #c9d1e3;
+        }
+
+        .category-card .cat-text strong {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .category-card:has(input:checked) {
+            border-color: var(--gold);
+            background: rgba(255, 204, 0, 0.08);
+        }
+
+        .category-card input:checked+.cat-box {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #111;
+        }
+
+        .category-card input:checked~.cat-text strong {
+            color: var(--gold);
+        }
+
+        .category-card input:focus-visible+.cat-box {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Declaration terms note ---------- */
+        .terms-note {
+            margin-bottom: 1rem;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 204, 0, 0.45);
+            border-left: 4px solid var(--gold);
+            background: rgba(255, 204, 0, 0.07);
+        }
+
+        .terms-note-title {
+            font-weight: 800;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.45rem;
+        }
+
+        .terms-note-title i {
+            margin-right: 4px;
+        }
+
+        .terms-note ul {
+            margin: 0;
+            padding-left: 1.1rem;
+            color: #e6ebf5;
+            font-size: 0.9rem;
+        }
+
+        .terms-note li+li {
+            margin-top: 0.25rem;
+        }
+
+        .terms-note strong {
+            color: #fff;
+        }
+
         /* Scrolling match ticker */
         .ticker {
             display: flex;
@@ -1277,6 +1434,23 @@
             }
 
             .brand-heading { gap: .65rem; }
+
+            .category-grid {
+                gap: 0.4rem;
+            }
+
+            .category-card {
+                padding: 0.65rem 0.5rem;
+                gap: 0.4rem;
+            }
+
+            .category-card .cat-text small {
+                font-size: 0.58rem;
+            }
+
+            .category-card .cat-text strong {
+                font-size: 0.72rem;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1321,10 +1495,36 @@
                                 <img src="{{ asset('assets/cricket/vsh-logo-cricket.png') }}" class="form-logo" alt="VSH Cricket Premier League">
                                 <div class="brand-copy">
                                     <h1>VSH Cricket Premier League <span class="version">2.0</span></h1>
-                                    <div class="title-strip"><span class="a">Player</span><span
-                                            class="b">Registration</span></div>
                                 </div>
                             </div>
+
+                            <!-- Category selection -->
+                            <div class="category-select">
+                                <div class="category-head">
+                                    <span class="category-title">Select Category <span class="req">*</span></span>
+                                    <span class="category-hint">Select all that apply</span>
+                                </div>
+                                <div class="category-grid">
+                                    <label class="category-card">
+                                        <input type="checkbox" id="catPlayer" value="player" checked>
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want to be</small><strong>A Player</strong></span>
+                                    </label>
+                                    <label class="category-card">
+                                        <input type="checkbox" id="catOwner" value="owner">
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want to be</small><strong>A Team Owner</strong></span>
+                                    </label>
+                                    <label class="category-card">
+                                        <input type="checkbox" id="catSponsor" value="sponsor">
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want to be</small><strong>A Sponsor</strong></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="title-strip"><span class="a">Player</span><span
+                                    class="b">Registration</span></div>
 
                             <div class="ticker" aria-hidden="true">
                                 <span class="ticker-label">VSHPL 2.0</span>
@@ -1726,35 +1926,15 @@
                                                 class="name"><i class="fas fa-file-signature"></i>
                                                 Declaration</span></h2>
 
-                                        <div class="check-tile">
-                                            <input type="checkbox" id="sponsor" name="sponsor">
-                                            <label for="sponsor">
-                                                <span class="box"><i class="fas fa-check"></i></span>
-                                                <span>I am a sponsor<span class="sub">You'll be asked to upload the
-                                                        sponsor PDF.</span></span>
-                                            </label>
-                                        </div>
-
-                                        <div class="field" id="sponsorPdfDiv" style="display:none;">
-                                            <label class="field-label" for="sponsorPdf">Sponsor PDF <span
-                                                    class="req">*</span></label>
-                                            <div class="dropzone" id="sponsorDrop">
-                                                <i class="fas fa-file-pdf"></i>
-                                                <div class="dz-title" id="sponsorPdfName">Tap to upload sponsor PDF
-                                                </div>
-                                                <div class="dz-sub">PDF only, max 2 MB</div>
-                                                <input type="file" id="sponsorPdf" name="sponsor_pdf"
-                                                    accept="application/pdf">
-                                            </div>
-                                            <div class="field-error"></div>
-                                        </div>
-
-                                        <div class="check-tile">
-                                            <input type="checkbox" id="isOwner" name="is_owner">
-                                            <label for="isOwner">
-                                                <span class="box"><i class="fas fa-check"></i></span>
-                                                <span>I am the owner</span>
-                                            </label>
+                                        <div class="terms-note">
+                                            <div class="terms-note-title"><i class="fas fa-circle-info"></i> Please
+                                                note</div>
+                                            <ul>
+                                                <li>The registration fee is <strong>non-refundable</strong>.</li>
+                                                <li>You may be <strong>assigned to any team</strong> by the organisers.
+                                                </li>
+                                                <li>You may be <strong>called for practice sessions</strong>.</li>
+                                            </ul>
                                         </div>
 
                                         <div class="field mb-0">
@@ -1762,7 +1942,8 @@
                                                 <input type="checkbox" id="agreement" name="agreement" required>
                                                 <label for="agreement">
                                                     <span class="box"><i class="fas fa-check"></i></span>
-                                                    <span>I agree to follow society and tournament rules <span
+                                                    <span>I agree to follow society and tournament rules and accept the
+                                                        terms above <span
                                                             class="req"
                                                             style="color: var(--orange)">*</span></span>
                                                 </label>
@@ -1944,12 +2125,6 @@
                     },
                 ],
                 declaration: [{
-                        sel: '#sponsorPdf',
-                        file: true,
-                        when: () => $('#sponsor').is(':checked'),
-                        msg: 'Please upload the sponsor PDF.'
-                    },
-                    {
                         sel: '#agreement',
                         check: true,
                         msg: 'Please accept the society and tournament rules.'
@@ -2182,16 +2357,6 @@
                 }
             });
 
-            // Sponsor PDF toggle + file name
-            $('#sponsor').on('change', function() {
-                $('#sponsorPdfDiv').toggle(this.checked);
-            });
-            $('#sponsorPdf').on('change', function() {
-                var file = this.files[0];
-                $('#sponsorDrop').toggleClass('has-file', !!file);
-                $('#sponsorPdfName').text(file ? file.name : 'Tap to upload sponsor PDF');
-            });
-
             // Payment proof preview
             $('#paymentScreenshot').on('change', function() {
                 var file = this.files[0];
@@ -2211,9 +2376,9 @@
                 $('#registrationForm')[0].reset();
                 $('#avatarCircle').html('<i class="fas fa-camera"></i>');
                 $('#avatarTitle').text('Upload your avatar');
-                $('#sponsorPdfDiv').hide();
-                $('#sponsorDrop, #paymentDrop').removeClass('has-file');
-                $('#sponsorPdfName').text('Tap to upload sponsor PDF');
+                $('#catPlayer').prop('checked', true);
+                $('#catOwner, #catSponsor').prop('checked', false);
+                $('#paymentDrop').removeClass('has-file');
                 $('#paymentName').html(
                     'Tap to upload payment screenshot <span style="color: var(--orange)">*</span>');
                 $('#paymentPreview').hide().attr('src', '');
@@ -2251,8 +2416,8 @@
                 var formData = new FormData($('#registrationForm')[0]);
                 formData.set('player_roles', $('input[name="roles"]:checked').val() || '');
                 formData.set('agreement', $('#agreement').is(':checked') ? 1 : 0);
-                formData.set('sponsor', $('#sponsor').is(':checked') ? 1 : 0);
-                formData.set('is_owner', $('#isOwner').is(':checked') ? 1 : 0);
+                formData.set('sponsor', $('#catSponsor').is(':checked') ? 1 : 0);
+                formData.set('is_owner', $('#catOwner').is(':checked') ? 1 : 0);
 
                 $.ajax({
                     url: '{{ route('register.registration') }}',
