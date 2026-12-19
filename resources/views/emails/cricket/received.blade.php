@@ -74,6 +74,9 @@
         @if ($r->is_owner)
             <tr><td style="{{ $label }}">Team owner</td><td style="{{ $value }}">Yes</td></tr>
         @endif
+        @if ($r->is_sponsor)
+            <tr><td style="{{ $label }}">Sponsor</td><td style="{{ $value }}">Yes</td></tr>
+        @endif
         <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $foodCoupons }}<br><span style="color:#9ca3af; font-weight:400; font-size:12px;">1 included + additional bought{{ count($women) + count($kids) ? ' + 1 per woman / kid' : '' }}</span></td></tr>
     </table>
 

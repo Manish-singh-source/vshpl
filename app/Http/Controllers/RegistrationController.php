@@ -30,7 +30,6 @@ class RegistrationController extends Controller
             'agreement' => 'required|in:0,1',
             'sponsor' => 'required|in:0,1',
             'is_owner' => 'nullable|in:0,1',
-            'sponsor_pdf' => 'nullable|file|mimes:pdf|max:2048',
             'payment_screenshot' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'payment_method' => 'required|in:qr,cash',
             'food_coupon_quantity' => 'required|integer|min:1|max:10',
@@ -106,14 +105,6 @@ class RegistrationController extends Controller
                 $profilePath = 'uploads/profile_images/' . $filename;
             }
 
-            $sponsorPdfPath = null;
-            if ($request->hasFile('sponsor_pdf') && $request->file('sponsor_pdf')->isValid()) {
-                $file = $request->file('sponsor_pdf');
-                $filename = time() . '.' . $file->getClientOriginalExtension();
-                $file->move(public_path('uploads/sponsor_pdfs'), $filename);
-                $sponsorPdfPath = 'uploads/sponsor_pdfs/' . $filename;
-            }
-
             $paymentScreenshotPath = null;
             if ($request->hasFile('payment_screenshot')) {
                 $file = $request->file('payment_screenshot');
@@ -136,8 +127,8 @@ class RegistrationController extends Controller
                 'jersey_number' => $request->jersey_number,
                 'jersey_name' => strtoupper(trim($request->jersey_name)),
                 'is_owner' => $request->boolean('is_owner'),
+                'is_sponsor' => $request->boolean('sponsor'),
                 'agreement' => $request->agreement,
-                'sponsor_pdf' => $sponsorPdfPath,
                 'payment_screenshot' => $paymentScreenshotPath,
                 'payment' => 'Pending',
                 'women_details' => $women,
@@ -260,6 +251,7 @@ class RegistrationController extends Controller
             'jersey_number' => array_merge(['sometimes'], $jerseyNumber),
             'jersey_name' => array_merge(['sometimes'], $jerseyName),
             'is_owner' => 'sometimes|boolean',
+            'is_sponsor' => 'sometimes|boolean',
             'food_coupon_quantity' => 'sometimes|required|integer|min:1|max:10',
             'women_details' => 'sometimes|array|max:20',
             'women_details.*.name' => 'required|string|max:255',
@@ -392,7 +384,7 @@ class RegistrationController extends Controller
             "Expires"             => "0"
         );
 
-        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Agreement', 'Payment Status', 'Payment Proof');
+        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Sponsor', 'Agreement', 'Payment Status', 'Payment Proof');
 
         $callback = function () use ($registrations, $columns) {
             $file = fopen('php://output', 'w');
@@ -411,10 +403,11 @@ class RegistrationController extends Controller
                 $row['Jersey Number']  = $registration->jersey_number;
                 $row['Jersey Name']  = $registration->jersey_name;
                 $row['Owner']  = $registration->is_owner ? 'Yes' : 'No';
+                $row['Sponsor']  = $registration->is_sponsor ? 'Yes' : 'No';
                 $row['Agreement']  = $registration->agreement ? 'Yes' : 'No';
                 $row['Payment Status']  = ucfirst($registration->payment);
 
-                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : ''));
+                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Sponsor'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : ''));
             }
 
             fclose($file);

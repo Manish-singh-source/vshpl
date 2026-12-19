@@ -957,9 +957,9 @@
                                         <th>Total Amount</th>
                                         <th>Payment Method</th>
                                         <th>Owner</th>
+                                        <th>Sponsor</th>
                                         <th>Agreement</th>
                                         <th>Payment Status</th>
-                                        <th>Sponsor PDF</th>
                                         <th>Payment Proof</th>
                                         <th>Action</th>
                                     </tr>
@@ -967,11 +967,10 @@
                                 <tbody>
                                     @foreach ($registrations as $registration)
                                         @php
-                                            $rowData = $registration->only(['customer_code', 'full_name', 'house_number', 'wing', 'contact_number', 'email', 'team_category', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_owner', 'agreement', 'payment', 'payment_method', 'food_coupon_quantity', 'women_details', 'kids_details', 'additional_jerseys', 'registration_fee', 'total_amount']);
+                                            $rowData = $registration->only(['customer_code', 'full_name', 'house_number', 'wing', 'contact_number', 'email', 'team_category', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_owner', 'is_sponsor', 'agreement', 'payment', 'payment_method', 'food_coupon_quantity', 'women_details', 'kids_details', 'additional_jerseys', 'registration_fee', 'total_amount']);
                                             $hasPhoto = $registration->profile_image && !str_contains($registration->profile_image, 'http');
                                             $rowData['photo_url'] = $hasPhoto ? asset($registration->profile_image) : Avatar::create($registration->full_name)->toBase64();
                                             $rowData['proof_url'] = $registration->payment_screenshot ? asset($registration->payment_screenshot) : null;
-                                            $rowData['sponsor_pdf_url'] = $registration->sponsor_pdf ? asset($registration->sponsor_pdf) : null;
                                             $rowData['registered_at'] = optional($registration->created_at)->format('d M Y, h:i A');
                                             $isDone = strtolower((string) $registration->payment) === 'done';
                                             $food = $registration->foodCoupons();
@@ -1037,6 +1036,7 @@
                                                         class="fas {{ ($registration->payment_method ?? 'qr') === 'cash' ? 'fa-money-bill-wave' : 'fa-qrcode' }}"></i>{{ strtoupper($registration->payment_method ?? 'qr') }}</span>
                                             </td>
                                             <td>{{ $registration->is_owner ? 'Yes' : 'No' }}</td>
+                                            <td>{{ $registration->is_sponsor ? 'Yes' : 'No' }}</td>
                                             <td>{{ $registration->agreement ? 'Yes' : 'No' }}</td>
                                             <td data-order="{{ $isDone ? 1 : 0 }}">
                                                 <button type="button"
@@ -1046,14 +1046,6 @@
                                                     {{ $isDone ? 'Done' : 'Pending' }}
                                                     <i class="fas fa-chevron-down caret"></i>
                                                 </button>
-                                            </td>
-                                            <td>
-                                                @if ($registration->sponsor_pdf)
-                                                    <a href="{{ asset($registration->sponsor_pdf) }}"
-                                                        target="_blank">View PDF</a>
-                                                @else
-                                                    No PDF
-                                                @endif
                                             </td>
                                             <td>
                                                 @if ($registration->payment_screenshot)
@@ -1139,10 +1131,14 @@
                                         max="10">
                                     <small class="text-muted d-block mt-1">Hand out: <strong
                                             id="e_food_label"></strong></small></div>
-                                <div class="col-md-3 d-flex align-items-end">
-                                    <div class="form-check form-switch mb-2">
+                                <div class="col-md-3 d-flex flex-column justify-content-end">
+                                    <div class="form-check form-switch mb-1">
                                         <input class="form-check-input" type="checkbox" id="e_is_owner">
                                         <label class="form-check-label" for="e_is_owner">Team owner</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="e_is_sponsor">
+                                        <label class="form-check-label" for="e_is_sponsor">Sponsor</label>
                                     </div>
                                 </div>
                             </div>
@@ -1323,6 +1319,7 @@
                 'tshirt_size', 'jersey_number', 'jersey_name', 'food_coupon_quantity'
             ].forEach(f => $('#e_' + f).val(r[f] ?? ''));
             $('#e_is_owner').prop('checked', !!r.is_owner);
+            $('#e_is_sponsor').prop('checked', !!r.is_sponsor);
             $('#e_payment_method').val(r.payment_method || 'qr');
 
             renderList('women', r.women_details);
@@ -1382,6 +1379,7 @@
                     ${item('Jersey', esc(r.jersey_name) + ' #' + esc(r.jersey_number))}
                     ${item('T-shirt size', esc(r.tshirt_size))}
                     ${item('Team owner', r.is_owner ? 'Yes' : 'No')}
+                    ${item('Sponsor', r.is_sponsor ? 'Yes' : 'No')}
                     ${item('Agreement', r.agreement ? 'Yes' : 'No')}
                 </div>
 
@@ -1398,7 +1396,6 @@
                 </div>
                 ${r.proof_url ? `<div class="mt-3"><small class="text-muted d-block mb-1">Payment proof</small>
                     <a href="${esc(r.proof_url)}" target="_blank"><img class="view-proof" src="${esc(r.proof_url)}" alt="Payment proof"></a></div>` : ''}
-                ${r.sponsor_pdf_url ? `<div class="mt-2"><a href="${esc(r.sponsor_pdf_url)}" target="_blank"><i class="fas fa-file-pdf"></i> View sponsor PDF</a></div>` : ''}
             `);
             $('#viewModal').modal('show');
         });
@@ -1527,6 +1524,7 @@
                 jersey_number: $('#e_jersey_number').val().trim(),
                 jersey_name: $('#e_jersey_name').val().trim(),
                 is_owner: $('#e_is_owner').is(':checked'),
+                is_sponsor: $('#e_is_sponsor').is(':checked'),
                 food_coupon_quantity: parseInt($('#e_food_coupon_quantity').val(), 10) || 1,
                 women_details: readList('women'),
                 kids_details: readList('kids'),

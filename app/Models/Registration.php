@@ -20,9 +20,9 @@ class Registration extends Model
         'jersey_number',
         'jersey_name',
         'is_owner',
+        'is_sponsor',
         'agreement',
         'payment',
-        'sponsor_pdf',
         'payment_screenshot',
         'women_details',
         'kids_details',
@@ -39,6 +39,7 @@ class Registration extends Model
         'kids_details' => 'array',
         'additional_jerseys' => 'array',
         'is_owner' => 'boolean',
+        'is_sponsor' => 'boolean',
         'agreement' => 'boolean',
     ];
 
