@@ -1757,7 +1757,7 @@
                                         </div>
 
                                         <div class="field">
-                                            <span class="field-label">T-Shirt Size <span
+                                            <span class="field-label">Jersey Size <span
                                                     class="req">*</span></span>
                                             <div class="chip-group compact">
                                                 @foreach (['XS', 'S', 'M', 'L', 'XL', 'XXL'] as $size)
