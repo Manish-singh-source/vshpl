@@ -114,7 +114,7 @@ class RegistrationController extends Controller
             }
 
             $registration = Registration::create([
-                'customer_code' => 'VSH' . str_pad(Registration::count() + 1, 4, '0', STR_PAD_LEFT),
+                'customer_code' => $this->nextCustomerCode(),
                 'profile_image' => $profilePath ?? null,
                 'full_name' => $request->full_name,
                 'house_number' => $request->house_number,
@@ -486,6 +486,22 @@ class RegistrationController extends Controller
                 'message' => 'Error updating player details'
             ], 500);
         }
+    }
+
+    /**
+     * Next reservation code: highest existing VSH number + 1 (never reuses a deleted one).
+     * Rows are locked inside the surrounding transaction so two simultaneous registrations
+     * cannot get the same code.
+     */
+    private function nextCustomerCode(): string
+    {
+        $highest = Registration::where('customer_code', 'like', 'VSH%')
+            ->lockForUpdate()
+            ->pluck('customer_code')
+            ->map(fn ($code) => (int) preg_replace('/\D/', '', $code))
+            ->max() ?? 0;
+
+        return 'VSH' . str_pad((string) ($highest + 1), 4, '0', STR_PAD_LEFT);
     }
 
     /** Send a VSHPL cricket email from the cricket Gmail account; failures are logged, never thrown. */
