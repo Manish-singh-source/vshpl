@@ -2445,7 +2445,9 @@
                     },
                     error: function(err) {
                         var html = 'Something went wrong. Please try again.';
-                        if (err.status == 422 && err.responseJSON && err.responseJSON.errors) {
+                        if (err.responseJSON && err.responseJSON.message && !err.responseJSON.errors) {
+                            html = err.responseJSON.message;
+                        } else if (err.status == 422 && err.responseJSON && err.responseJSON.errors) {
                             html = Object.values(err.responseJSON.errors).map(m => m.join(
                                 '<br>')).join(
                                 '<br>');

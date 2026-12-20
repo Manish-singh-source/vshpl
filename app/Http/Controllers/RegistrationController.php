@@ -12,8 +12,21 @@ use Illuminate\Support\Str;
 
 class RegistrationController extends Controller
 {
+    private const MAX_REGISTRATIONS = 54;
+
     public function store(Request $request)
     {
+        $registrationLimitMessage = 'The 54 registration entries have been completed. We are currently unable to accept any more entries.';
+
+        // Check before validation so submissions after the limit always receive
+        // the clear capacity message, even if the submitted form is incomplete.
+        if (Registration::count() >= self::MAX_REGISTRATIONS) {
+            return response()->json([
+                'success' => false,
+                'message' => $registrationLimitMessage,
+            ], 422);
+        }
+
         // Validate input
         $validator = Validator::make($request->all(), [
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -97,6 +110,17 @@ class RegistrationController extends Controller
 
         DB::beginTransaction();
         try {
+            // Re-check inside the transaction so two simultaneous submissions
+            // cannot both pass the initial count check.
+            if (Registration::lockForUpdate()->count() >= self::MAX_REGISTRATIONS) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $registrationLimitMessage,
+                ], 422);
+            }
+
             $profilePath = null;
             if ($request->hasFile('profile_image') && $request->file('profile_image')->isValid()) {
                 $file = $request->file('profile_image');
