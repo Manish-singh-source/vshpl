@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\CategoryRegistrationController;
 use App\Http\Controllers\VehicleServiceController;
 use App\Http\Controllers\BusinessDirectoryController;
 use App\Http\Controllers\GaneshUtsavController;
@@ -35,6 +36,21 @@ Route::prefix('/vshpl')->group(function () {
     Route::get('/vehicleregistration', function () {
         return view('vehicle-services');
     })->name('vshpl.vehicle.services');
+});
+
+// VSHPL Women (vshw) and Kids (vshk) registration, each with its own table
+Route::get('/vshw', [CategoryRegistrationController::class, 'womenForm'])->name('register.women.form');
+Route::post('/vshw', [CategoryRegistrationController::class, 'storeWomen'])->name('register.women');
+Route::get('/vshk', [CategoryRegistrationController::class, 'kidsForm'])->name('register.kids.form');
+Route::post('/vshk', [CategoryRegistrationController::class, 'storeKids'])->name('register.kids');
+
+// Admin pages for Women / Kids, opened from the buttons on the VSHPL dashboard
+Route::prefix('/vshpl/admin/{category}')->whereIn('category', ['women', 'kids'])->group(function () {
+    Route::get('/', [CategoryRegistrationController::class, 'admin'])->name('admin.category');
+    Route::get('/export', [CategoryRegistrationController::class, 'export'])->name('admin.category.export');
+    Route::put('/{id}', [CategoryRegistrationController::class, 'update'])->whereNumber('id')->name('admin.category.update');
+    Route::patch('/{id}/payment', [CategoryRegistrationController::class, 'updatePayment'])->whereNumber('id')->name('admin.category.payment');
+    Route::delete('/{id}', [CategoryRegistrationController::class, 'destroy'])->whereNumber('id')->name('admin.category.destroy');
 });
 
 Route::get('/cricket', function () {
@@ -84,6 +100,9 @@ Route::get('/ganesh-utsav-2026/data', [GaneshUtsavController::class, 'index'])->
 Route::get('/ganesh-utsav-2026/data/export', [GaneshUtsavController::class, 'export'])->name('ganesh.utsav.export');
 Route::patch('/ganesh-utsav-2026/data/{ganeshUtsavRegistration}/accept', [GaneshUtsavController::class, 'accept'])->name('ganesh.utsav.accept');
 Route::delete('/ganesh-utsav-2026/data/{ganeshUtsavRegistration}', [GaneshUtsavController::class, 'destroy'])->name('ganesh.utsav.destroy');
+Route::get('/holicelebration', function () {
+    return view('holicelebration');
+})->name('holicelebration.form');
 Route::post('/holicelebration', [App\Http\Controllers\HoliCelebrationController::class, 'store'])->name('holicelebration.store');
 Route::get('/holicelebration/data', [App\Http\Controllers\HoliCelebrationController::class, 'index'])->name('holicelebration.data');
 Route::delete('/holicelebration/{holiCelebration}', [App\Http\Controllers\HoliCelebrationController::class, 'destroy'])->name('holicelebration.destroy');

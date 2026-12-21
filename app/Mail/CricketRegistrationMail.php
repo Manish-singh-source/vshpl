@@ -2,7 +2,9 @@
 
 namespace App\Mail;
 
+use App\Models\KidsRegistration;
 use App\Models\Registration;
+use App\Models\WomenRegistration;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -23,7 +25,10 @@ class CricketRegistrationMail extends Mailable
     public const RECEIVED = 'received';
     public const VERIFIED = 'verified';
 
-    public function __construct(public Registration $registration, public string $type = self::RECEIVED)
+    public function __construct(
+        public Registration|WomenRegistration|KidsRegistration $registration,
+        public string $type = self::RECEIVED,
+    )
     {
     }
 
@@ -81,7 +86,12 @@ class CricketRegistrationMail extends Mailable
         $extraFood = max(0, (int) $r->food_coupon_quantity - 1);
         $extraJerseys = (int) $r->additional_jersey_quantity;
 
-        $rows = [['Player registration (incl. 1 jersey + 1 food coupon)', (int) ($r->registration_fee ?: 1000)]];
+        $base = match (true) {
+            $r instanceof WomenRegistration => 'Women registration',
+            $r instanceof KidsRegistration => 'Kids registration',
+            default => 'Player registration',
+        };
+        $rows = [["{$base} (incl. 1 jersey + 1 food coupon)", (int) ($r->registration_fee ?: 1000)]];
         if ($women) {
             $rows[] = ["Women participants ({$women} × ₹500)", $women * 500];
         }

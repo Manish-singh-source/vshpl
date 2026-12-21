@@ -1801,21 +1801,7 @@
                                                     </div>
                                                     <div class="field-error"></div>
                                                 </div>
-                                                {{-- <div class="field mb-0">
-                                                    <label class="field-label" for="jersey-name">Name on Jersey
-                                                        <span class="req">*</span></label>
-                                                    <div class="input-icon">
-                                                        <i class="fas fa-shirt"></i>
-                                                        <input type="text" id="jersey-name" name="jersey_name"
-                                                            class="form-control" placeholder="e.g. SHARMA"
-                                                            maxlength="15" style="text-transform: uppercase;"
-                                                            required>
-                                                    </div>
-                                                    <small class="hint">Max 15 characters. Printed exactly as
-                                                        entered,
-                                                        in capitals.</small>
-                                                    <div class="field-error"></div>
-                                                </div> --}}
+                                               
                                             </div>
                                             <div class="col-md-5">
                                                 <div class="jersey-card">

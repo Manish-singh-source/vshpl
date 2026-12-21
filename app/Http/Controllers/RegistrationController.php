@@ -12,11 +12,11 @@ use Illuminate\Support\Str;
 
 class RegistrationController extends Controller
 {
-    private const MAX_REGISTRATIONS = 54;
+    private const MAX_REGISTRATIONS = 60;
 
     public function store(Request $request)
     {
-        $registrationLimitMessage = 'The 54 registration entries have been completed. We are currently unable to accept any more entries.';
+        $registrationLimitMessage = 'The 60 registration entries have been completed. We are currently unable to accept any more entries.';
 
         // Check before validation so submissions after the limit always receive
         // the clear capacity message, even if the submitted form is incomplete.
@@ -237,17 +237,17 @@ class RegistrationController extends Controller
     public function getTeamMembers(Request $request)
     {
         $groupName = $request->group_name;
-        
+
         try {
             $teamMembers = Team::where('group_name', $groupName)->get();
-            
+
             return response()->json([
                 'success' => true,
                 'data' => $teamMembers
             ]);
         } catch (\Exception $e) {
             Log::error('Get Team Members Error: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching team members'
@@ -318,7 +318,7 @@ class RegistrationController extends Controller
             }
 
             // Normalise jersey names to upper case, like the registration form does
-            $upper = fn ($rows) => array_values(array_map(function ($row) {
+            $upper = fn($rows) => array_values(array_map(function ($row) {
                 $row['jersey_name'] = strtoupper(trim($row['jersey_name']));
                 return $row;
             }, $rows ?? []));
@@ -357,7 +357,8 @@ class RegistrationController extends Controller
 
             if (($validatedData['payment'] ?? null) === 'Done'
                 && $previousPayment !== 'Done'
-                && $registration->email) {
+                && $registration->email
+            ) {
                 // Email 2: final confirmation once payment is verified
                 $this->sendCricketMail($registration, CricketRegistrationMail::VERIFIED);
             }
@@ -522,7 +523,7 @@ class RegistrationController extends Controller
         $highest = Registration::where('customer_code', 'like', 'VSH%')
             ->lockForUpdate()
             ->pluck('customer_code')
-            ->map(fn ($code) => (int) preg_replace('/\D/', '', $code))
+            ->map(fn($code) => (int) preg_replace('/\D/', '', $code))
             ->max() ?? 0;
 
         return 'VSH' . str_pad((string) ($highest + 1), 4, '0', STR_PAD_LEFT);
