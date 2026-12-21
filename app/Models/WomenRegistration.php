@@ -16,6 +16,7 @@ class WomenRegistration extends Model
         'customer_code',
         'profile_image',
         'full_name',
+        'is_player',
         'house_number',
         'wing',
         'contact_number',

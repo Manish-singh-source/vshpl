@@ -54,9 +54,16 @@
                                 <tr>
                                     <td style="padding:14px 18px; font-size:13px; line-height:1.7; color:#5b4a12;">
                                         <strong style="text-transform:uppercase; letter-spacing:1px; font-size:12px; color:#8a6d00;">Please note</strong><br>
-                                        &bull; The registration fee is <strong>non-refundable</strong>.<br>
-                                        &bull; You may be <strong>assigned to any team</strong> by the organisers.<br>
-                                        &bull; You may be <strong>called for practice sessions</strong>.
+                                        @if ($isOrder ?? false)
+                                            {{-- Jersey / food-coupon order (not playing) --}}
+                                            &bull; The order amount is <strong>non-refundable</strong>.<br>
+                                            &bull; Please show your <strong>reservation code</strong> when collecting your order.<br>
+                                            &bull; Jerseys and food coupons will be <strong>handed out by the organisers</strong>.
+                                        @else
+                                            &bull; The registration fee is <strong>non-refundable</strong>.<br>
+                                            &bull; You may be <strong>assigned to any team</strong> by the organisers.<br>
+                                            &bull; You may be <strong>called for practice sessions</strong>.
+                                        @endif
                                     </td>
                                 </tr>
                             </table>

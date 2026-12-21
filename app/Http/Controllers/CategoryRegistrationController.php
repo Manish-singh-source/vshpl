@@ -58,45 +58,27 @@ class CategoryRegistrationController extends Controller
         $isKids = $category === 'kids';
         $model = self::MODELS[$category];
         $table = (new $model)->getTable();
-        // Per-form limit (Women 27, Kids 27). Checked before validation so
-        // late submissions always get the clear "full" message.
-        if (RegistrationLimit::isFull($category)) {
+
+        // What is being bought: playing (includes 1 jersey + 1 food coupon), or only a jersey and/or food.
+        $isPlayer = $request->boolean('is_player', true);
+        $hasJersey = $isPlayer || $request->boolean('wants_jersey');
+        $hasFood = $isPlayer || $request->boolean('wants_food');
+
+        // Per-form player limit (Women 27, Kids 27). Checked before validation so late
+        // submissions always get the clear "full" message. Jersey / food-only orders use no place.
+        if ($isPlayer && RegistrationLimit::isFull($category)) {
             return response()->json(['success' => false, 'message' => RegistrationLimit::message($category)], 422);
         }
-        $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
-        $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
-        $size = 'required|in:XS,S,M,L,XL,XXL';
-
-        // A parent may register several kids with one email, so only Women emails must be unique.
-        $email = ['required', 'email', 'max:255'];
-        if (!$isKids) {
-            $email[] = Rule::unique($table, 'email');
+        if (!$hasJersey && !$hasFood) {
+            return response()->json(['success' => false, 'message' => 'Please select at least one option: Player, Food Coupon or Jersey.'], 422);
         }
 
-        $rules = [
+        $rules = $this->entryRules($isKids, $isPlayer, $hasJersey, $hasFood, $this->emailRule($isKids, $table)) + [
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'full_name' => 'required|string|max:255',
-            'house_number' => 'required|string|max:255',
-            'wing' => 'required|in:A,B,C,D,E',
-            'contact_number' => 'required|regex:/^[0-9]{10}$/',
-            'email' => $email,
-            'player_roles' => 'required|in:Batsman,Bowler,All-rounder,Wicket-keeper',
-            'tshirt_size' => $size,
-            'jersey_number' => $jerseyNumber,
-            'jersey_name' => $jerseyName,
             'agreement' => 'required|in:1',
-            'payment_method' => 'required|in:qr,cash',
             'payment_screenshot' => 'required_if:payment_method,qr|nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'food_coupon_quantity' => 'required|integer|min:1|max:10',
-            'additional_jersey_quantity' => 'required|integer|min:0|max:20',
-            'additional_jerseys' => 'nullable|array|max:20',
-            'additional_jerseys.*.jersey_size' => $size,
-            'additional_jerseys.*.jersey_name' => $jerseyName,
-            'additional_jerseys.*.jersey_number' => $jerseyNumber,
+            'additional_jersey_quantity' => 'nullable|integer|min:0|max:20',
         ];
-        $rules += $isKids
-            ? ['age' => 'required|integer|min:1|max:18', 'guardian_name' => 'required|string|max:255']
-            : ['sponsor' => 'nullable|in:0,1', 'is_owner' => 'nullable|in:0,1'];
 
         $validator = Validator::make($request->all(), $rules, [
             'email.unique' => 'This email has already been used for a women registration.',
@@ -118,23 +100,19 @@ class CategoryRegistrationController extends Controller
             ], 422);
         }
 
-        $additionalJerseys = array_values(array_map(function (array $jersey) {
-            $jersey['jersey_name'] = strtoupper(trim($jersey['jersey_name']));
-            return $jersey;
-        }, $request->input('additional_jerseys', [])));
+        $additionalJerseys = $hasJersey ? $this->upperJerseys($request->input('additional_jerseys', [])) : [];
 
-        if (count($additionalJerseys) !== (int) $request->additional_jersey_quantity) {
+        if ($hasJersey && count($additionalJerseys) !== (int) $request->additional_jersey_quantity) {
             return response()->json(['success' => false, 'message' => 'Please complete all additional jersey details.'], 422);
         }
 
-        $totalAmount = self::FEE
-            + ((int) $request->food_coupon_quantity - 1) * self::EXTRA_ITEM_PRICE
-            + count($additionalJerseys) * self::EXTRA_ITEM_PRICE;
+        $food = $hasFood ? (int) $request->food_coupon_quantity : 0;
+        $totalAmount = $model::priceFor($isPlayer, $hasJersey, $food, count($additionalJerseys));
 
         DB::beginTransaction();
         try {
             // Re-check inside the transaction so two simultaneous submissions cannot both take the last place.
-            if (RegistrationLimit::isFull($category, lock: true)) {
+            if ($isPlayer && RegistrationLimit::isFull($category, lock: true)) {
                 DB::rollBack();
 
                 return response()->json(['success' => false, 'message' => RegistrationLimit::message($category)], 422);
@@ -144,19 +122,20 @@ class CategoryRegistrationController extends Controller
                 'customer_code' => $this->nextCustomerCode($model),
                 'profile_image' => $this->storeUpload($request, 'profile_image', 'uploads/profile_images'),
                 'full_name' => $request->full_name,
+                'is_player' => $isPlayer,
                 'house_number' => $request->house_number,
                 'wing' => $request->wing,
                 'contact_number' => $request->contact_number,
                 'email' => $request->email,
-                'player_roles' => $request->player_roles,
-                'tshirt_size' => $request->tshirt_size,
-                'jersey_number' => $request->jersey_number,
-                'jersey_name' => strtoupper(trim($request->jersey_name)),
+                'player_roles' => $isPlayer ? $request->player_roles : null,
+                'tshirt_size' => $hasJersey ? $request->tshirt_size : null,
+                'jersey_number' => $hasJersey ? $request->jersey_number : null,
+                'jersey_name' => $hasJersey ? strtoupper(trim($request->jersey_name)) : null,
                 'agreement' => true,
                 'additional_jerseys' => $additionalJerseys,
                 'additional_jersey_quantity' => count($additionalJerseys),
-                'food_coupon_quantity' => (int) $request->food_coupon_quantity,
-                'registration_fee' => self::FEE,
+                'food_coupon_quantity' => $food,
+                'registration_fee' => $isPlayer ? self::FEE : 0,
                 'total_amount' => $totalAmount,
                 'payment_method' => $request->payment_method,
                 'payment_screenshot' => $request->payment_method === 'qr'
@@ -166,7 +145,7 @@ class CategoryRegistrationController extends Controller
             ];
             $data += $isKids
                 ? ['age' => (int) $request->age, 'guardian_name' => $request->guardian_name]
-                : ['is_owner' => $request->boolean('is_owner'), 'is_sponsor' => $request->boolean('sponsor')];
+                : ['is_owner' => false, 'is_sponsor' => false];
 
             $registration = $model::create($data);
 
@@ -209,36 +188,19 @@ class CategoryRegistrationController extends Controller
     public function update(Request $request, string $category, int $id)
     {
         $isKids = $category === 'kids';
-        $registration = self::MODELS[$category]::findOrFail($id);
-        $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
-        $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
-        $size = 'required|in:XS,S,M,L,XL,XXL';
+        $model = self::MODELS[$category];
+        $registration = $model::findOrFail($id);
 
-        $email = ['required', 'email', 'max:255'];
-        if (!$isKids) {
-            $email[] = Rule::unique($registration->getTable(), 'email')->ignore($registration->id);
+        $isPlayer = $request->boolean('is_player', true);
+        $hasJersey = $isPlayer || $request->boolean('wants_jersey');
+        $hasFood = $isPlayer || $request->boolean('wants_food');
+        if (!$hasJersey && !$hasFood) {
+            return response()->json(['success' => false, 'message' => 'Choose a type: Player, Jersey and/or Food.'], 422);
         }
 
-        $rules = [
-            'full_name' => 'required|string|max:255',
-            'house_number' => 'required|string|max:255',
-            'wing' => 'required|in:A,B,C,D,E',
-            'contact_number' => 'required|regex:/^[0-9]{10}$/',
-            'email' => $email,
-            'player_roles' => 'required|in:Batsman,Bowler,All-rounder,Wicket-keeper',
-            'tshirt_size' => $size,
-            'jersey_number' => $jerseyNumber,
-            'jersey_name' => $jerseyName,
-            'food_coupon_quantity' => 'required|integer|min:1|max:10',
-            'payment_method' => 'required|in:qr,cash',
-            'additional_jerseys' => 'present|array|max:20',
-            'additional_jerseys.*.jersey_size' => $size,
-            'additional_jerseys.*.jersey_name' => $jerseyName,
-            'additional_jerseys.*.jersey_number' => $jerseyNumber,
-        ];
-        $rules += $isKids
-            ? ['age' => 'required|integer|min:1|max:18', 'guardian_name' => 'required|string|max:255']
-            : ['is_owner' => 'required|boolean', 'is_sponsor' => 'required|boolean'];
+        $rules = $this->entryRules($isKids, $isPlayer, $hasJersey, $hasFood,
+            $this->emailRule($isKids, $registration->getTable(), $registration->id))
+            + ['additional_jerseys' => $hasJersey ? 'present|array|max:20' : 'nullable|array|max:0'];
 
         $validator = Validator::make($request->all(), $rules, [
             'contact_number.regex' => 'Contact number must be exactly 10 digits.',
@@ -256,15 +218,22 @@ class CategoryRegistrationController extends Controller
         }
 
         $data = $validator->validated();
-        $data['jersey_name'] = strtoupper(trim($data['jersey_name']));
-        $data['additional_jerseys'] = array_values(array_map(function (array $jersey) {
-            $jersey['jersey_name'] = strtoupper(trim($jersey['jersey_name']));
-            return $jersey;
-        }, $data['additional_jerseys']));
+        $data['is_player'] = $isPlayer;
+        $data['player_roles'] = $isPlayer ? $data['player_roles'] : null;
+        foreach (['tshirt_size', 'jersey_number', 'jersey_name'] as $field) {
+            $data[$field] = $hasJersey ? $data[$field] : null;
+        }
+        if ($hasJersey) {
+            $data['jersey_name'] = strtoupper(trim($data['jersey_name']));
+        }
+        $data['additional_jerseys'] = $hasJersey ? $this->upperJerseys($data['additional_jerseys'] ?? []) : [];
         $data['additional_jersey_quantity'] = count($data['additional_jerseys']);
-        $data['total_amount'] = (int) ($registration->registration_fee ?: self::FEE)
-            + ($data['food_coupon_quantity'] - 1) * self::EXTRA_ITEM_PRICE
-            + $data['additional_jersey_quantity'] * self::EXTRA_ITEM_PRICE;
+        $data['food_coupon_quantity'] = $hasFood ? (int) $data['food_coupon_quantity'] : 0;
+        // Players keep the fee they signed up with; non-players pay per item only.
+        $data['registration_fee'] = $isPlayer ? ((int) $registration->registration_fee ?: self::FEE) : 0;
+        $data['total_amount'] = $data['registration_fee']
+            + $model::priceFor($isPlayer, $hasJersey, $data['food_coupon_quantity'], $data['additional_jersey_quantity'])
+            - ($isPlayer ? self::FEE : 0);
 
         $registration->update($data);
 
@@ -301,11 +270,10 @@ class CategoryRegistrationController extends Controller
         $registrations = $model::oldest()->get();
 
         $columns = array_merge(
-            ['Reservation Code', 'Full Name'],
+            ['Reservation Code', 'Type', 'Full Name'],
             $isKids ? ['Age', 'Parent / Guardian'] : [],
             ['Flat No', 'Wing', 'Contact No', 'Email', 'Player Role', 'Jersey Size', 'Jersey Number', 'Jersey Name'],
-            $isKids ? [] : ['Owner', 'Sponsor'],
-            ['Additional Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered At'],
+            ['Additional Jerseys', 'Total Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered At'],
         );
 
         $callback = function () use ($registrations, $columns, $isKids) {
@@ -318,11 +286,10 @@ class CategoryRegistrationController extends Controller
                     ->implode('; ');
 
                 fputcsv($file, array_merge(
-                    [$r->customer_code, $r->full_name],
+                    [$r->customer_code, $r->typeLabel(), $r->full_name],
                     $isKids ? [$r->age, $r->guardian_name] : [],
                     [$r->house_number, $r->wing, $r->contact_number, $r->email, $r->player_roles, $r->tshirt_size, $r->jersey_number, $r->jersey_name],
-                    $isKids ? [] : [$r->is_owner ? 'Yes' : 'No', $r->is_sponsor ? 'Yes' : 'No'],
-                    [$extra, $r->foodCoupons()['total'], $r->total_amount, $r->payment_method, $r->payment,
+                    [$extra, $r->jerseyCount(), $r->foodCoupons()['total'], $r->total_amount, $r->payment_method, $r->payment,
                         $r->payment_screenshot ? asset($r->payment_screenshot) : '', optional($r->created_at)->format('d M Y, h:i A')],
                 ));
             }
@@ -342,6 +309,65 @@ class CategoryRegistrationController extends Controller
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    /**
+     * Fields shared by the public form and the admin edit. Role is asked only of players,
+     * jersey details only when a jersey is included, food quantity only when food is included.
+     */
+    private function entryRules(bool $isKids, bool $isPlayer, bool $hasJersey, bool $hasFood, array $email): array
+    {
+        $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
+        $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
+        $size = 'required|in:XS,S,M,L,XL,XXL';
+
+        $rules = [
+            'is_player' => 'nullable|in:0,1',
+            'wants_jersey' => 'nullable|in:0,1',
+            'wants_food' => 'nullable|in:0,1',
+            'full_name' => 'required|string|max:255',
+            'house_number' => 'required|string|max:255',
+            'wing' => 'required|in:A,B,C,D,E',
+            'contact_number' => 'required|regex:/^[0-9]{10}$/',
+            'email' => $email,
+            'payment_method' => 'required|in:qr,cash',
+            'player_roles' => $isPlayer ? 'required|in:Batsman,Bowler,All-rounder,Wicket-keeper' : 'nullable',
+            'tshirt_size' => $hasJersey ? $size : 'nullable',
+            'jersey_number' => $hasJersey ? $jerseyNumber : 'nullable',
+            'jersey_name' => $hasJersey ? $jerseyName : 'nullable',
+            'food_coupon_quantity' => $hasFood ? 'required|integer|min:1|max:10' : 'nullable',
+        ];
+        if ($hasJersey) {
+            $rules += [
+                'additional_jerseys' => 'nullable|array|max:20',
+                'additional_jerseys.*.jersey_size' => $size,
+                'additional_jerseys.*.jersey_name' => $jerseyName,
+                'additional_jerseys.*.jersey_number' => $jerseyNumber,
+            ];
+        }
+
+        return $rules + ($isKids
+            ? ['age' => 'required|integer|min:1|max:18', 'guardian_name' => 'required|string|max:255']
+            : []);
+    }
+
+    /** A parent may register several kids with one email, so only Women emails must be unique. */
+    private function emailRule(bool $isKids, string $table, ?int $ignoreId = null): array
+    {
+        $email = ['required', 'email', 'max:255'];
+        if (!$isKids) {
+            $email[] = Rule::unique($table, 'email')->ignore($ignoreId);
+        }
+
+        return $email;
+    }
+
+    private function upperJerseys(array $jerseys): array
+    {
+        return array_values(array_map(function (array $jersey) {
+            $jersey['jersey_name'] = strtoupper(trim($jersey['jersey_name'] ?? ''));
+            return $jersey;
+        }, $jerseys));
+    }
 
     /** Next reservation code, e.g. VSW0001 / VSK0001 (locked so simultaneous sign-ups never clash). */
     private function nextCustomerCode(string $model): string

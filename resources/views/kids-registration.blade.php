@@ -2277,6 +2277,28 @@
                 animation: none !important;
             }
         }
+
+        /* ---- Player / Food coupon / Jersey choice ---- */
+        .category-card.included { cursor: not-allowed; opacity: .55; }
+        .category-note { margin-top: .55rem; font-size: .8rem; opacity: .8; }
+        .category-error { display: none; margin-top: .5rem; color: #ff8a8a; font-size: .85rem; font-weight: 600; }
+        .category-error.show { display: block; }
+        .kit-note { padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, .08);
+            border: 1px dashed rgba(255, 255, 255, .25); margin-bottom: 1rem; }
+        /* Kids: sticker-style category cards on the sky header */
+        .category-select .category-title { color: #fff; }
+        .category-select .category-hint { color: rgba(255, 255, 255, .85); }
+        .category-select .category-card { background: #fff; border: 3px solid var(--ink); border-radius: 16px;
+            box-shadow: 3px 3px 0 var(--ink); }
+        .category-select .category-card .cat-text small { color: #5b6477; }
+        .category-select .category-card .cat-text strong { color: var(--ink); font-family: var(--display); }
+        .category-select .category-card:has(input:checked) { background: var(--sun); border-color: var(--ink); }
+        .category-select .category-card .cat-box { border: 2px solid var(--ink); background: #fff; }
+        .category-select .category-card input:checked + .cat-box { background: var(--ink); color: #fff; border-color: var(--ink); }
+        .category-select .category-card input:checked ~ .cat-text strong { color: var(--ink); }
+        .category-select .category-note { color: #fff; opacity: .95; font-weight: 600; }
+        .category-select .category-error { color: #fff; background: var(--coral, #ff5a5a); padding: .35rem .7rem;
+            border-radius: 10px; border: 2px solid var(--ink); }
     </style>
 </head>
 
@@ -2321,6 +2343,32 @@
                                 <span class="kid-badge">🧒 Little Champs</span>
                                 <span class="kid-badge">🏏 Bat · Bowl · Field</span>
                                 <span class="kid-badge">👕 Your own jersey</span>
+                            </div>
+
+                            <div class="category-select">
+                                <div class="category-head">
+                                    <span class="category-title">Select Category <span class="req">*</span></span>
+                                    <span class="category-hint">Select all that apply</span>
+                                </div>
+                                <div class="category-grid">
+                                    <label class="category-card">
+                                        <input type="checkbox" autocomplete="off" id="catPlayer" value="player" checked>
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want to be</small><strong>A Player</strong></span>
+                                    </label>
+                                    <label class="category-card">
+                                        <input type="checkbox" autocomplete="off" id="catFood" value="food">
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want</small><strong>Food Coupon</strong></span>
+                                    </label>
+                                    <label class="category-card">
+                                        <input type="checkbox" autocomplete="off" id="catJersey" value="jersey">
+                                        <span class="cat-box"><i class="fas fa-check"></i></span>
+                                        <span class="cat-text"><small>I want</small><strong>A Jersey</strong></span>
+                                    </label>
+                                </div>
+                                <div class="category-note" id="categoryNote">Player registration includes 1 jersey + 1 food coupon.</div>
+                                <div class="category-error" id="categoryError"></div>
                             </div>
 
                             <div class="title-strip"><span class="a">Kids</span><span
@@ -2557,7 +2605,9 @@
                                             <div class="field-error"></div>
                                         </div>
 
-                                        <div class="field">
+                                        <div class="kit-note" id="noKitNote" style="display:none"><i class="fas fa-circle-info"></i> No playing or jersey details are needed for a food-coupon-only order. Continue to the next step.</div>
+
+                                        <div class="field" id="roleField">
                                             <span class="field-label">Playing Role <span
                                                     class="req">*</span></span>
                                             <div class="chip-group">
@@ -2593,7 +2643,7 @@
                                             <div class="field-error"></div>
                                         </div>
 
-                                        <div class="field">
+                                        <div class="field" id="sizeField">
                                             <span class="field-label">Jersey Size <span class="req">*</span></span>
                                             <div class="chip-group compact">
                                                 @foreach (['XS', 'S', 'M', 'L', 'XL', 'XXL'] as $size)
@@ -2609,7 +2659,7 @@
                                             <div class="field-error"></div>
                                         </div>
 
-                                        <div class="row g-3 align-items-stretch">
+                                        <div class="row g-3 align-items-stretch" id="jerseyRow">
                                             <div class="col-md-7">
                                                 <div class="field mb-0">
                                                     <label class="field-label" for="jersey-name">Name on Jersey
@@ -2683,7 +2733,7 @@
                                         <h2 class="section-title"><span class="over">Over 3</span><span
                                                 class="name"><i class="fas fa-shirt"></i> Jerseys &amp;
                                                 Food</span></h2>
-                                        <div class="field">
+                                        <div class="field" id="additionalJerseyField">
                                             <label class="field-label" for="additionalJerseyQuantity">Additional
                                                 jerseys <span class="opt">(Rs 250 each)</span></label>
                                             <input class="form-control" type="number" id="additionalJerseyQuantity"
@@ -2691,9 +2741,9 @@
                                                 max="20" step="1" inputmode="numeric">
                                         </div>
                                         <div id="additionalJerseyDetails"></div>
-                                        <div class="field">
+                                        <div class="field" id="foodField">
                                             <label class="field-label" for="foodCouponQuantity">Food coupons <span
-                                                    class="opt">(Rs 250 each, 1 included)</span></label>
+                                                    class="opt" id="foodOpt">(Rs 250 each, 1 included)</span></label>
                                             <select class="form-control" id="foodCouponQuantity"
                                                 name="food_coupon_quantity">
                                                 @for ($i = 1; $i <= 10; $i++)
@@ -2706,8 +2756,7 @@
                                             Total payable: <strong id="totalAmount">Rs
                                                 {{ number_format($fee) }}</strong>
                                             <span class="d-block" style="margin-top:4px">Food coupons: <strong
-                                                    id="foodCouponSummary">1 + 0 = 1 total</strong></span><small
-                                                class="d-block">Kids registration Rs {{ number_format($fee) }}
+                                                    id="foodCouponSummary">1 + 0 = 1 total</strong></span><small id="feeNote" style="display:block">Kids registration Rs {{ number_format($fee) }}
                                                 includes one jersey and one
                                                 food coupon.</small>
                                         </div>
@@ -2728,7 +2777,7 @@
                                         <div class="terms-note">
                                             <div class="terms-note-title"><i class="fas fa-circle-info"></i> Please
                                                 note</div>
-                                            <ul>
+                                            <ul id="playerNotes">
                                                 <li>The registration fee is <strong>non-refundable</strong>.</li>
                                                 <li>Kids may be <strong>assigned to any kids' team</strong> by the
                                                     organisers.
@@ -2736,6 +2785,11 @@
                                                 <li>Kids may be <strong>called for practice sessions</strong>.</li>
                                                 <li>A <strong>parent / guardian</strong> should be present during
                                                     matches and practice.</li>
+                                            </ul>
+                                            <ul id="orderNotes" style="display:none">
+                                                <li>The order amount is <strong>non-refundable</strong>.</li>
+                                                <li>Please show your <strong>reservation code</strong> when collecting your order.</li>
+                                                <li>Jerseys and food coupons will be <strong>handed out by the organisers</strong>.</li>
                                             </ul>
                                         </div>
 
@@ -2921,19 +2975,23 @@
                     },
                     {
                         group: 'roles',
+                        when: () => kit().player,
                         msg: 'Pick your playing role.'
                     },
                     {
                         group: 'tshirt_size',
+                        when: () => kit().jersey,
                         msg: 'Pick a jersey size.'
                     },
                     {
                         sel: '#jersey-number',
+                        when: () => kit().jersey,
                         test: v => /^[0-9]{1,3}$/.test(v),
                         msg: 'Jersey number must be 1 to 3 digits.'
                     },
                     {
                         sel: '#jersey-name',
+                        when: () => kit().jersey,
                         test: v => /^[A-Za-z][A-Za-z .'-]*$/.test(v.trim()),
                         msg: 'Use letters, spaces, dots, hyphens or apostrophes only.'
                     },
@@ -2954,6 +3012,14 @@
             };
 
             function validateStep(step) {
+                if (step === 'basic' && !$('#catPlayer, #catFood, #catJersey').is(':checked')) {
+                    $('#categoryError').text('Please select at least one: Player, Food Coupon or Jersey.').addClass('show');
+                    $('.category-select')[0].scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    return false;
+                }
                 if (step === 'extras') {
                     var missing = $('#extras :input[required]').filter(function() {
                         return !$(this).val();
@@ -3072,15 +3138,68 @@
                 }
                 return html;
             }
+
+            // ---------- Player / Food coupon / Jersey choice ----------
+            // A player gets 1 jersey + 1 food coupon included. Without "Player",
+            // a jersey and/or food coupons can be bought on their own at Rs 250 each.
+            var ITEM_PRICE = 250;
+            var playerTabLabel = $('#player-tab .label').text();
+
+            function kit() {
+                var player = $('#catPlayer').is(':checked');
+                return {
+                    player: player,
+                    jersey: player || $('#catJersey').is(':checked'),
+                    food: player || $('#catFood').is(':checked')
+                };
+            }
+
+            function applyCategory() {
+                var k = kit();
+                $('#catFood, #catJersey').prop('disabled', k.player)
+                    .closest('.category-card').toggleClass('included', k.player);
+                $('#catFood, #catJersey').siblings('.cat-text').find('small')
+                    .text(k.player ? 'Included' : 'I want');
+                // Player already includes 1 jersey + 1 food coupon: show only the Player tick
+                if (k.player) $('#catFood, #catJersey').prop('checked', false);
+                $('#categoryNote').text(k.player ?
+                    'Player registration includes 1 jersey + 1 food coupon.' :
+                    'Not playing? Buy a jersey and/or food coupons only: Rs 250 each.');
+                if (k.player || k.jersey || k.food) $('#categoryError').removeClass('show');
+
+                $('#roleField').toggle(k.player);
+                $('#sizeField, #jerseyRow').toggle(k.jersey);
+                $('#noKitNote').toggle(!k.jersey);
+                $('#player-tab .label').text(k.player ? playerTabLabel : (k.jersey ? 'Jersey Details' : 'Details'));
+
+                $('#additionalJerseyField, #additionalJerseyDetails').toggle(k.jersey);
+                if (!k.jersey && +$('#additionalJerseyQuantity').val() > 0) {
+                    $('#additionalJerseyQuantity').val(0);
+                    $('#additionalJerseyDetails').empty();
+                }
+                $('#foodField').toggle(k.food);
+                $('#foodOpt').text(k.player ? '(Rs 250 each, 1 included)' : '(Rs 250 each)');
+                $('#feeNote').toggle(k.player);
+                // Declaration notes: team / practice notes for players, order notes otherwise
+                $('#playerNotes').toggle(k.player);
+                $('#orderNotes').toggle(!k.player);
+                updateExtras(false);
+            }
+            $('#catPlayer, #catFood, #catJersey').on('change', applyCategory);
             var REG_FEE = {{ (int) $fee }};
 
             function updateExtras(renderAdditionalJerseys) {
                 if (renderAdditionalJerseys) $('#additionalJerseyDetails').html(additionalJerseyFields(+$(
                     '#additionalJerseyQuantity').val()));
-                var extraFood = +$('#foodCouponQuantity').val() - 1;
-                var total = REG_FEE + extraFood * 250 + (+$('#additionalJerseyQuantity').val() * 250);
+                var k = kit();
+                var extraJerseys = k.jersey ? +$('#additionalJerseyQuantity').val() : 0;
+                var food = k.food ? +$('#foodCouponQuantity').val() : 0;
+                var total = k.player ?
+                    REG_FEE + (food - 1) * ITEM_PRICE + extraJerseys * ITEM_PRICE :
+                    (k.jersey ? (1 + extraJerseys) * ITEM_PRICE : 0) + food * ITEM_PRICE;
                 $('#totalAmount, #cashAmount, #qrAmount').text('Rs ' + total.toLocaleString('en-IN'));
-                $('#foodCouponSummary').text('1 + ' + extraFood + ' = ' + (1 + extraFood) + ' total');
+                $('#foodCouponSummary').text(k.player ? '1 + ' + (food - 1) + ' = ' + food + ' total' :
+                    (food ? food + ' bought' : 'None'));
             }
             $('#additionalJerseyQuantity').on('change', function() {
                 this.value = Math.max(0, Math.min(20, parseInt(this.value, 10) || 0));
@@ -3148,6 +3267,9 @@
                 $('#avatarCircle').html('<i class="fas fa-camera"></i>');
                 $('#avatarTitle').text('Upload a photo');
                 $('#kids').prop('checked', true);
+                $('#catPlayer').prop('checked', true);
+                $('#catFood, #catJersey').prop('checked', false);
+                applyCategory();
                 $('#paymentDrop').removeClass('has-file');
                 $('#paymentName').html(
                     'Tap to upload payment screenshot <span style="color: var(--orange)">*</span>');
@@ -3159,6 +3281,17 @@
                 $('#paymentQr').prop('checked', true).trigger('change');
                 showStep('basic');
             }
+
+            // Always start as a player (browsers may restore an old unticked state on reload / back)
+            function defaultToPlayer() {
+                $('#catPlayer').prop('checked', true);
+                $('#catFood, #catJersey').prop('checked', false);
+                applyCategory();
+            }
+            defaultToPlayer();
+            $(window).on('pageshow', function(e) {
+                if (e.originalEvent.persisted) defaultToPlayer();
+            });
 
             // ---------- Submit ----------
             $('#registerBtn').on('click', function(e) {
@@ -3181,6 +3314,16 @@
                 var formData = new FormData($('#registrationForm')[0]);
                 formData.set('player_roles', $('input[name="roles"]:checked').val() || '');
                 formData.set('agreement', $('#agreement').is(':checked') ? 1 : 0);
+                var k = kit();
+                formData.set('is_player', k.player ? 1 : 0);
+                formData.set('wants_jersey', k.jersey ? 1 : 0);
+                formData.set('wants_food', k.food ? 1 : 0);
+                if (!k.player) formData.set('player_roles', '');
+                if (!k.food) formData.set('food_coupon_quantity', 0);
+                if (!k.jersey) {
+                    ['tshirt_size', 'jersey_name', 'jersey_number'].forEach(f => formData.delete(f));
+                    formData.set('additional_jersey_quantity', 0);
+                }
 
                 $.ajax({
                     url: '{{ route('register.kids') }}',

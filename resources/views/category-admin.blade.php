@@ -14,9 +14,29 @@
     $collectedAmount = $registrations->filter($isPaid)->sum('total_amount');
     $collectedPct = $totalCollection ? round(($collectedAmount / $totalCollection) * 100) : 0;
 
-    $includedJerseys = $totalRegistrations;
+    $players = $registrations->where('is_player', true)->count();
+    $kitOnly = $totalRegistrations - $players;
+    $includedJerseys = $registrations->filter(fn ($r) => $r->hasJersey())->count();
     $additionalJerseys = $registrations->sum('additional_jersey_quantity');
     $foodCoupons = $registrations->sum(fn ($r) => $r->foodCoupons()['total']);
+
+    // Breakdown by type: players vs jersey / food-only orders
+    $typeCards = [
+        'Player' => ['icon' => 'fa-baseball-bat-ball', 'accent' => 'accent-green', 'sub' => 'Incl. 1 jersey + 1 food coupon'],
+        'Jersey only' => ['icon' => 'fa-shirt', 'accent' => 'accent-blue', 'sub' => 'Not playing · Rs 250 / jersey'],
+        'Food only' => ['icon' => 'fa-utensils', 'accent' => 'accent-orange', 'sub' => 'Not playing · Rs 250 / coupon'],
+        'Jersey + Food' => ['icon' => 'fa-bag-shopping', 'accent' => 'accent-purple', 'sub' => 'Not playing · Rs 250 each'],
+    ];
+    foreach ($typeCards as $type => &$card) {
+        $rows = $registrations->filter(fn ($r) => $r->typeLabel() === $type);
+        $card['count'] = $rows->count();
+        $card['amount'] = $rows->sum('total_amount');
+        $card['paid'] = $rows->filter($isPaid)->count();
+        $card['jerseys'] = $rows->sum(fn ($r) => $r->jerseyCount());
+        $card['food'] = $rows->sum(fn ($r) => $r->foodCoupons()['total']);
+    }
+    unset($card);
+    $orderAmount = $registrations->where('is_player', false)->sum('total_amount');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +52,22 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.css">
+    <style>
+        /* Registration type cards + table filter */
+        .type-section-note { margin-left: .6rem; font-size: .78rem; font-weight: 500; letter-spacing: 0;
+            text-transform: none; opacity: .7; }
+        button.stat-card.type-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+        button.stat-card.type-card.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .type-card .type-hint { opacity: .6; font-size: .75rem; }
+        .table-toolbar { flex-wrap: wrap; gap: .75rem; }
+        .type-filter { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .type-chip { border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06);
+            color: #fff; border-radius: 999px; padding: .3rem .8rem; font-size: .8rem; font-weight: 600; }
+        .type-chip span { margin-left: .3rem; padding: 0 .45rem; border-radius: 999px;
+            background: rgba(255, 255, 255, .15); font-size: .72rem; }
+        .type-chip.active { background: #ffcc00; border-color: #ffcc00; color: #111; }
+        .type-chip.active span { background: rgba(0, 0, 0, .15); }
+    </style>
     @include('partials.vshpl-admin-styles')
 </head>
 
@@ -67,6 +103,7 @@
                             <span class="stat-value">{{ $totalRegistrations }}</span>
                             <span class="stat-sub"><span class="dot green"></span>{{ $paidRegistrations }} paid
                                 &nbsp;<span class="dot amber"></span>{{ $pendingRegistrations }} pending</span>
+                            <span class="stat-sub">{{ $players }} {{ Str::plural('player', $players) }} &middot; {{ $kitOnly }} jersey / food only</span>
                         </div>
                         <div class="stat-card accent-orange">
                             <div class="stat-top"><span class="stat-label">Cash payments</span><span
@@ -90,6 +127,26 @@
                         </div>
                     </div>
 
+                    <!-- Registration types: players vs jersey / food orders -->
+                    <div class="stat-section-title"><i class="fas fa-layer-group"></i> Registration Types
+                        <span class="type-section-note">{{ $players }} {{ Str::plural('player', $players) }} &middot;
+                            {{ $kitOnly }} jersey / food {{ Str::plural('order', $kitOnly) }} (Rs {{ number_format($orderAmount) }})</span></div>
+                    <div class="stat-grid">
+                        @foreach ($typeCards as $type => $card)
+                            <button type="button" class="stat-card type-card {{ $card['accent'] }}"
+                                data-type="{{ $type }}" title="Show only {{ $type }} entries">
+                                <div class="stat-top"><span class="stat-label">{{ $type }}</span><span
+                                        class="stat-icon"><i class="fas {{ $card['icon'] }}"></i></span></div>
+                                <span class="stat-value">{{ $card['count'] }}</span>
+                                <span class="stat-sub">Rs {{ number_format($card['amount']) }} &middot;
+                                    {{ $card['paid'] }} paid</span>
+                                <span class="stat-sub">{{ $card['jerseys'] }} {{ Str::plural('jersey', $card['jerseys']) }} &middot;
+                                    {{ $card['food'] }} food {{ Str::plural('coupon', $card['food']) }}</span>
+                                <span class="stat-sub type-hint">{{ $card['sub'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
                     <!-- Jersey & food stats -->
                     <div class="stat-section-title"><i class="fas fa-shirt"></i> Jerseys &amp; Food</div>
                     <div class="stat-grid">
@@ -103,7 +160,7 @@
                             <div class="stat-top"><span class="stat-label">{{ $label }} jerseys</span><span
                                     class="stat-icon"><i class="fas {{ $isKids ? 'fa-child' : 'fa-person-dress' }}"></i></span></div>
                             <span class="stat-value">{{ $includedJerseys }}</span>
-                            <span class="stat-sub">1 included per registration</span>
+                            <span class="stat-sub">1 per player + jersey orders</span>
                         </div>
                         <div class="stat-card jersey">
                             <div class="stat-top"><span class="stat-label">Additional jerseys</span><span
@@ -115,8 +172,8 @@
                             <div class="stat-top"><span class="stat-label">Food coupons</span><span
                                     class="stat-icon"><i class="fas fa-utensils"></i></span></div>
                             <span class="stat-value">{{ $foodCoupons }}</span>
-                            <span class="stat-sub">{{ $totalRegistrations }} included &middot;
-                                {{ $foodCoupons - $totalRegistrations }} additional</span>
+                            <span class="stat-sub">{{ $players }} included &middot;
+                                {{ $foodCoupons - $players }} bought</span>
                         </div>
                     </div>
 
@@ -127,6 +184,14 @@
                                 <h2>All {{ strtolower($label) }} registrations</h2><small class="text-white-50">Payment
                                     status is verified and updated by the admin.</small>
                             </div>
+                            <div class="type-filter" role="group" aria-label="Filter by type">
+                                <button type="button" class="type-chip active" data-type="">All
+                                    <span>{{ $totalRegistrations }}</span></button>
+                                @foreach ($typeCards as $type => $card)
+                                    <button type="button" class="type-chip" data-type="{{ $type }}">{{ $type }}
+                                        <span>{{ $card['count'] }}</span></button>
+                                @endforeach
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table id="example" class="table table-striped">
@@ -135,6 +200,7 @@
                                         <th>Profile Image</th>
                                         <th>Reservation Code</th>
                                         <th>Full Name</th>
+                                        <th>Type</th>
                                         @if ($isKids)
                                             <th>Age</th>
                                             <th>Parent / Guardian</th>
@@ -151,10 +217,6 @@
                                         <th>Food Coupons</th>
                                         <th>Total Amount</th>
                                         <th>Payment Method</th>
-                                        @unless ($isKids)
-                                            <th>Owner</th>
-                                            <th>Sponsor</th>
-                                        @endunless
                                         <th>Payment Status</th>
                                         <th>Payment Proof</th>
                                         <th>Action</th>
@@ -163,8 +225,10 @@
                                 <tbody>
                                     @foreach ($registrations as $registration)
                                         @php
-                                            $rowData = $registration->only(['customer_code', 'full_name', 'age', 'guardian_name', 'house_number', 'wing', 'contact_number', 'email', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_owner', 'is_sponsor', 'agreement', 'payment', 'payment_method', 'additional_jerseys', 'food_coupon_quantity', 'registration_fee', 'total_amount']);
+                                            $rowData = $registration->only(['customer_code', 'full_name', 'age', 'guardian_name', 'house_number', 'wing', 'contact_number', 'email', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_player', 'agreement', 'payment', 'payment_method', 'additional_jerseys', 'food_coupon_quantity', 'registration_fee', 'total_amount']);
                                             $rowData['team_category'] = $label;
+                                            $rowData['type_label'] = $registration->typeLabel();
+                                            $rowData['has_jersey'] = $registration->hasJersey();
                                             $rowData['photo_url'] = $registration->profile_image ? asset($registration->profile_image) : null;
                                             $rowData['proof_url'] = $registration->payment_screenshot ? asset($registration->payment_screenshot) : null;
                                             $rowData['registered_at'] = optional($registration->created_at)->format('d M Y, h:i A');
@@ -186,6 +250,7 @@
                                             </td>
                                             <td>{{ $registration->customer_code }}</td>
                                             <td>{{ $registration->full_name }}</td>
+                                            <td data-search="{{ $registration->typeLabel() }}"><span class="badge {{ $registration->is_player ? 'bg-success' : 'bg-info text-dark' }}">{{ $registration->typeLabel() }}</span></td>
                                             @if ($isKids)
                                                 <td>{{ $registration->age }}</td>
                                                 <td>{{ $registration->guardian_name }}</td>
@@ -194,10 +259,10 @@
                                             <td>{{ $registration->wing }}</td>
                                             <td>{{ $registration->contact_number }}</td>
                                             <td>{{ $registration->email }}</td>
-                                            <td>{{ $registration->player_roles }}</td>
-                                            <td>{{ $registration->tshirt_size }}</td>
-                                            <td>{{ $registration->jersey_number }}</td>
-                                            <td>{{ $registration->jersey_name }}</td>
+                                            <td>{{ $registration->player_roles ?: '—' }}</td>
+                                            <td>{{ $registration->tshirt_size ?: '—' }}</td>
+                                            <td>{{ $registration->jersey_number ?: '—' }}</td>
+                                            <td>{{ $registration->jersey_name ?: '—' }}</td>
                                             <td>
                                                 @forelse (($registration->additional_jerseys ?? []) as $jersey)
                                                     {{ $jersey['jersey_name'] ?? '-' }}
@@ -215,10 +280,6 @@
                                             <td><span class="payment-badge {{ $isCash ? 'cash' : 'qr' }}"><i
                                                         class="fas {{ $isCash ? 'fa-money-bill-wave' : 'fa-qrcode' }}"></i>{{ strtoupper($registration->payment_method) }}</span>
                                             </td>
-                                            @unless ($isKids)
-                                                <td>{{ $registration->is_owner ? 'Yes' : 'No' }}</td>
-                                                <td>{{ $registration->is_sponsor ? 'Yes' : 'No' }}</td>
-                                            @endunless
                                             <td data-order="{{ $isDone ? 1 : 0 }}">
                                                 <button type="button"
                                                     class="status-badge status-btn {{ $isDone ? 'done' : 'pending' }}"
@@ -292,44 +353,39 @@
                                         inputmode="numeric"></div>
                                 <div class="col-md-5"><label class="form-label" for="e_email">Email</label>
                                     <input type="email" class="form-control" id="e_email"></div>
-                                <div class="col-md-4"><label class="form-label" for="e_player_roles">Player role</label>
+                                <div class="col-md-5"><label class="form-label" for="e_type">Type</label>
+                                    <select class="form-select" id="e_type">
+                                        <option value="player">Player (incl. 1 jersey + 1 food coupon)</option>
+                                        <option value="jersey_food">Jersey + Food (not playing)</option>
+                                        <option value="jersey">Jersey only</option>
+                                        <option value="food">Food only</option>
+                                    </select></div>
+                                <div class="col-md-4 e-player"><label class="form-label" for="e_player_roles">Player role</label>
                                     <select class="form-select" id="e_player_roles">
                                         @foreach (['Batsman', 'Bowler', 'All-rounder', 'Wicket-keeper'] as $role)
                                             <option value="{{ $role }}">{{ $role }}</option>
                                         @endforeach
                                     </select></div>
-                                <div class="col-md-3"><label class="form-label" for="e_jersey_name">Jersey name</label>
+                                <div class="col-md-3 e-jersey"><label class="form-label" for="e_jersey_name">Jersey name</label>
                                     <input type="text" class="form-control text-uppercase" id="e_jersey_name"
                                         maxlength="15"></div>
-                                <div class="col-md-2"><label class="form-label" for="e_jersey_number">Jersey no</label>
+                                <div class="col-md-2 e-jersey"><label class="form-label" for="e_jersey_number">Jersey no</label>
                                     <input type="text" class="form-control" id="e_jersey_number" maxlength="3"
                                         inputmode="numeric"></div>
-                                <div class="col-md-3"><label class="form-label" for="e_tshirt_size">T-shirt size</label>
+                                <div class="col-md-3 e-jersey"><label class="form-label" for="e_tshirt_size">T-shirt size</label>
                                     <select class="form-select" id="e_tshirt_size"></select></div>
-                                <div class="col-md-3"><label class="form-label" for="e_food_coupon_quantity">Food coupons
-                                        bought <small class="text-muted">(incl. 1 free)</small></label>
+                                <div class="col-md-3 e-food"><label class="form-label" for="e_food_coupon_quantity">Food coupons
+                                        <small class="text-muted" id="e_food_hint">(incl. 1 free)</small></label>
                                     <input type="number" class="form-control" id="e_food_coupon_quantity" min="1"
                                         max="10">
                                     <small class="text-muted d-block mt-1">Hand out: <strong
                                             id="e_food_label"></strong></small></div>
-                                @unless ($isKids)
-                                    <div class="col-md-3 d-flex flex-column justify-content-end">
-                                        <div class="form-check form-switch mb-1">
-                                            <input class="form-check-input" type="checkbox" id="e_is_owner">
-                                            <label class="form-check-label" for="e_is_owner">Team owner</label>
-                                        </div>
-                                        <div class="form-check form-switch mb-2">
-                                            <input class="form-check-input" type="checkbox" id="e_is_sponsor">
-                                            <label class="form-check-label" for="e_is_sponsor">Sponsor</label>
-                                        </div>
-                                    </div>
-                                @endunless
                             </div>
 
-                            <h6 class="edit-section">Additional jerseys <button type="button"
+                            <h6 class="edit-section e-jersey">Additional jerseys <button type="button"
                                     class="btn btn-sm btn-outline-primary add-row"><i class="fas fa-plus"></i>
                                     Add</button></h6>
-                            <div id="list-jerseys" class="row-list"></div>
+                            <div id="list-jerseys" class="row-list e-jersey"></div>
 
                             <h6 class="edit-section">Payment</h6>
                             <div class="row g-3 align-items-end">
@@ -417,6 +473,31 @@
     <script>
         const table = new DataTable('#example', {
             pageLength: 5,
+            lengthMenu: [5, 10, 25, 50, 100],
+        });
+
+        // Show only one registration type (cards above the table + chips in the toolbar)
+        const TYPE_COL = 3;
+
+        function filterType(type) {
+            const escaped = type.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            table.column(TYPE_COL).search(type ? '^' + escaped + '$' : '', {
+                regex: true,
+                smart: false
+            }).draw();
+            $('.type-chip').removeClass('active').filter(`[data-type="${type}"]`).addClass('active');
+            $('.type-card').removeClass('active').filter(type ? `[data-type="${type}"]` : '.none').addClass('active');
+        }
+        $('.type-chip').on('click', function() {
+            filterType($(this).data('type'));
+        });
+        $('.type-card').on('click', function() {
+            const type = $(this).data('type');
+            filterType($(this).hasClass('active') ? '' : type);
+            document.querySelector('.table-card').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
         });
 
         const BASE = @json(url('/vshpl/admin/' . $category));
@@ -477,24 +558,48 @@
             }).get();
         }
 
+        // Type chosen in the edit popup -> what the entry includes
+        function editKit() {
+            const t = $('#e_type').val();
+            return {
+                player: t === 'player',
+                jersey: t !== 'food',
+                food: t === 'player' || t === 'jersey_food' || t === 'food'
+            };
+        }
+
+        function applyEditType() {
+            const k = editKit();
+            $('.e-player').toggle(k.player);
+            $('.e-jersey').toggle(k.jersey);
+            $('.e-food').toggle(k.food);
+            $('#e_food_hint').text(k.player ? '(incl. 1 free)' : '(Rs 250 each)');
+            updateTotal();
+        }
+
         // Live total, same formula as the registration form / server
         function updateTotal() {
-            const jerseys = $('#list-jerseys .list-row').length;
-            const food = Math.max(1, parseInt($('#e_food_coupon_quantity').val(), 10) || 1);
-            $('#e_total').text(money(currentFee + (food - 1) * 250 + jerseys * 250));
-            $('#e_food_label').text('1 + ' + (food - 1) + ' = ' + food + ' total');
+            const k = editKit();
+            const jerseys = k.jersey ? $('#list-jerseys .list-row').length : 0;
+            const food = k.food ? Math.max(1, parseInt($('#e_food_coupon_quantity').val(), 10) || 1) : 0;
+            const total = k.player ? currentFee + (food - 1) * 250 + jerseys * 250 :
+                (k.jersey ? (1 + jerseys) * 250 : 0) + food * 250;
+            $('#e_total').text(money(total));
+            $('#e_food_label').text(k.player ? '1 + ' + (food - 1) + ' = ' + food + ' total' : food + ' bought');
         }
 
         function openEdit($row) {
             const r = $row.data('registration') || {};
             currentId = $row.data('id');
             currentFee = parseInt(r.registration_fee, 10) || 600;
+            const foodQty = parseInt(r.food_coupon_quantity, 10) || 0;
 
             $('#editCode').text(r.customer_code || '');
             $('#e_tshirt_size').html(sizeOptions(r.tshirt_size));
             FIELDS.forEach(f => $('#e_' + f).val(r[f] ?? ''));
-            $('#e_is_owner').prop('checked', !!r.is_owner);
-            $('#e_is_sponsor').prop('checked', !!r.is_sponsor);
+            $('#e_type').val(r.is_player ? 'player' : (r.has_jersey ? (foodQty ? 'jersey_food' : 'jersey') : 'food'));
+            if (!foodQty) $('#e_food_coupon_quantity').val(1);
+            if (!r.player_roles) $('#e_player_roles').val('Batsman');
             $('#e_payment_method').val(r.payment_method || 'qr');
 
             const $list = $('#list-jerseys').empty();
@@ -502,7 +607,7 @@
             toggleEmpty();
 
             $('#editErrors').addClass('d-none').empty();
-            updateTotal();
+            applyEditType();
             $('#saveChanges').prop('disabled', false);
             editModal().show();
         }
@@ -524,6 +629,7 @@
         });
 
         $('#e_food_coupon_quantity').on('input', updateTotal);
+        $('#e_type').on('change', applyEditType);
         $('#e_contact_number').on('input', function() {
             this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
         });
@@ -539,10 +645,11 @@
                 payload[f] = String($('#e_' + f).val() ?? '').trim();
             });
             payload.food_coupon_quantity = parseInt(payload.food_coupon_quantity, 10) || 1;
-            if (!IS_KIDS) {
-                payload.is_owner = $('#e_is_owner').is(':checked');
-                payload.is_sponsor = $('#e_is_sponsor').is(':checked');
-            }
+            const k = editKit();
+            payload.is_player = k.player ? 1 : 0;
+            payload.wants_jersey = k.jersey ? 1 : 0;
+            payload.wants_food = k.food ? 1 : 0;
+            if (!k.jersey) payload.additional_jerseys = [];
 
             const $btn = $(this).prop('disabled', true).text('Saving...');
             $('#editErrors').addClass('d-none').empty();
@@ -621,10 +728,9 @@
                     ${item('Contact no', `<a href="tel:${esc(r.contact_number)}">${esc(r.contact_number)}</a>`)}
                     ${item('Email', `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`)}
                     ${item('Team category', esc(r.team_category))}
-                    ${item('Player role', esc(r.player_roles))}
-                    ${item('Jersey', esc(r.jersey_name) + ' #' + esc(r.jersey_number))}
-                    ${item('T-shirt size', esc(r.tshirt_size))}
-                    ${IS_KIDS ? '' : item('Team owner', r.is_owner ? 'Yes' : 'No') + item('Sponsor', r.is_sponsor ? 'Yes' : 'No')}
+                    ${item('Type', esc(r.type_label))}
+                    ${r.player_roles ? item('Player role', esc(r.player_roles)) : ''}
+                    ${r.has_jersey ? item('Jersey', esc(r.jersey_name) + ' #' + esc(r.jersey_number)) + item('T-shirt size', esc(r.tshirt_size)) : ''}
                     ${item('Agreement', r.agreement ? 'Yes' : 'No')}
                 </div>
 

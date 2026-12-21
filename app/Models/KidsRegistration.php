@@ -13,9 +13,10 @@ class KidsRegistration extends Model
     public const CODE_PREFIX = 'VSK';
 
     protected $fillable = [
-        'customer_code',    
+        'customer_code',
         'profile_image',
         'full_name',
+        'is_player',
         'age',
         'guardian_name',
         'house_number',

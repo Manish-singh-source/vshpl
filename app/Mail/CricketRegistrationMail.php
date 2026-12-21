@@ -35,12 +35,14 @@ class CricketRegistrationMail extends Mailable
     public function envelope(): Envelope
     {
         $code = $this->registration->customer_code;
+        // A jersey / food-only purchase is an "Order", not a player registration.
+        $what = $this->isOrder() ? 'Order' : 'Registration';
 
         $subject = $this->type === self::VERIFIED
-            ? "Registration Confirmed - VSHPL 2.0 ({$code})"
+            ? "{$what} Confirmed - VSHPL 2.0 ({$code})"
             : ($this->isCash()
-                ? "Registration Received - Payment Pending ({$code})"
-                : "Registration Received - VSHPL 2.0 ({$code})");
+                ? "{$what} Received - Payment Pending ({$code})"
+                : "{$what} Received - VSHPL 2.0 ({$code})");
 
         return new Envelope(
             from: new Address(config('mail.cricket_from.address'), config('mail.cricket_from.name')),
@@ -55,6 +57,8 @@ class CricketRegistrationMail extends Mailable
             with: [
                 'r' => $this->registration,
                 'isCash' => $this->isCash(),
+                'isOrder' => $this->isOrder(),
+                'orderItems' => $this->orderItems(),
                 'charges' => $this->charges(),
                 'women' => $this->registration->women_details ?? [],
                 'kids' => $this->registration->kids_details ?? [],
@@ -71,6 +75,30 @@ class CricketRegistrationMail extends Mailable
         return strtolower((string) $this->registration->payment_method) === 'cash';
     }
 
+    /** Women / Kids entry that only buys a jersey and/or food coupons (not playing). */
+    private function isOrder(): bool
+    {
+        return !$this->registration instanceof Registration && !$this->registration->is_player;
+    }
+
+    /** What a non-player bought, e.g. "1 jersey and 2 food coupons". Empty for players. */
+    private function orderItems(): string
+    {
+        if (!$this->isOrder()) {
+            return '';
+        }
+        $r = $this->registration;
+        $parts = [];
+        if ($jerseys = $r->jerseyCount()) {
+            $parts[] = $jerseys . ' ' . ($jerseys === 1 ? 'jersey' : 'jerseys');
+        }
+        if ($food = (int) $r->food_coupon_quantity) {
+            $parts[] = $food . ' ' . ($food === 1 ? 'food coupon' : 'food coupons');
+        }
+
+        return implode(' and ', $parts);
+    }
+
     /** Food coupons, e.g. "1 + 2 + 1 (guests) = 4 total". */
     private function foodCoupons(): string
     {
@@ -81,6 +109,20 @@ class CricketRegistrationMail extends Mailable
     private function charges(): array
     {
         $r = $this->registration;
+
+        // Women / Kids entry that only buys a jersey and/or food coupons (no player fee).
+        if (!$r instanceof Registration && !$r->is_player) {
+            $rows = [];
+            if ($jerseys = $r->jerseyCount()) {
+                $rows[] = [($jerseys === 1 ? 'Jersey' : 'Jerseys') . " ({$jerseys} × ₹250)", $jerseys * 250];
+            }
+            if ($food = (int) $r->food_coupon_quantity) {
+                $rows[] = [($food === 1 ? 'Food coupon' : 'Food coupons') . " ({$food} × ₹250)", $food * 250];
+            }
+
+            return $rows;
+        }
+
         $women = count($r->women_details ?? []);
         $kids = count($r->kids_details ?? []);
         $extraFood = max(0, (int) $r->food_coupon_quantity - 1);

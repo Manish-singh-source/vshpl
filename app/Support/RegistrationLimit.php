@@ -7,7 +7,7 @@ use App\Models\Registration;
 use App\Models\WomenRegistration;
 
 /**
- * Separate VSHPL registration limit for each form: Men 60, Women 27, Kids 27.
+ * Separate VSHPL player limit for each form: Men 60, Women 27, Kids 27.
  */
 class RegistrationLimit
 {
@@ -34,15 +34,20 @@ class RegistrationLimit
     }
 
     /**
-     * Entries in one category's table.
+     * Player places taken in one category. Women / Kids entries that only buy a
+     * jersey or food coupons (is_player = 0) do not use a place.
      * Pass $lock = true inside a DB transaction so two simultaneous sign-ups
      * cannot both take the last place.
      */
     public static function count(string $category, bool $lock = false): int
     {
         $model = self::MODELS[$category];
+        $query = $lock ? $model::lockForUpdate() : $model::query();
+        if ($category !== 'men') {
+            $query->where('is_player', true);
+        }
 
-        return ($lock ? $model::lockForUpdate() : $model::query())->count();
+        return $query->count();
     }
 
     public static function isFull(string $category, bool $lock = false): bool

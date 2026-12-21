@@ -1,10 +1,10 @@
 @extends('emails.cricket.layout')
 
-@section('title', 'Registration Received')
+@section('title', $isOrder ? 'Order Received' : 'Registration Received')
 @section('preheader')
-    {{ $isCash ? 'Your payment of ₹' . number_format($r->total_amount) . ' is pending. Reservation code ' . $r->customer_code : 'We have received your registration. Reservation code ' . $r->customer_code }}
+    {{ $isCash ? 'Your payment of ₹' . number_format($r->total_amount) . ' is pending. Reservation code ' . $r->customer_code : ($isOrder ? 'We have received your order. Reservation code ' : 'We have received your registration. Reservation code ') . $r->customer_code }}
 @endsection
-@section('tag_a', 'Registration')
+@section('tag_a', $isOrder ? 'Order' : 'Registration')
 @section('tag_b', 'Received')
 
 @php
@@ -16,8 +16,13 @@
 @section('content')
     <p style="margin:0 0 6px; font-size:20px; font-weight:700; color:#0b1222;">Hello {{ $r->full_name }},</p>
     <p style="margin:0 0 20px; font-size:15px; line-height:1.6; color:#4b5563;">
-        Thank you for registering for the <strong>VSH Cricket Premier League 2.0</strong>.
-        Here are the details of your registration.
+        @if ($isOrder)
+            Thank you for your order of <strong>{{ $orderItems }}</strong> for the
+            <strong>VSH Cricket Premier League 2.0</strong>. Here are the details of your order.
+        @else
+            Thank you for registering for the <strong>VSH Cricket Premier League 2.0</strong>.
+            Here are the details of your registration.
+        @endif
     </p>
 
     {{-- Payment status banner --}}
@@ -29,7 +34,7 @@
                     <div style="font-size:16px; font-weight:800; color:#c2410c;">&#9888; Your payment is pending</div>
                     <div style="margin-top:6px; font-size:14px; line-height:1.6; color:#7c2d12;">
                         Please pay <strong>₹{{ number_format($r->total_amount) }}</strong> in cash to the organisers.
-                        Your registration will be confirmed once the payment is received.
+                        Your {{ $isOrder ? 'order' : 'registration' }} will be confirmed once the payment is received.
                     </div>
                 </td>
             </tr>
@@ -61,28 +66,37 @@
         </tr>
     </table>
 
-    {{-- Player details --}}
-    <p style="{{ $heading }}">Player details</p>
+    {{-- Player / buyer details --}}
+    <p style="{{ $heading }}">{{ $isOrder ? 'Your details' : 'Player details' }}</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td style="{{ $label }}">Player's full name</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
+        <tr><td style="{{ $label }}">{{ method_exists($r, 'typeLabel') && !$r->is_player ? 'Full name' : "Player's full name" }}</td><td style="{{ $value }}">{{ $r->full_name }}</td></tr>
         <tr><td style="{{ $label }}">Flat / Wing</td><td style="{{ $value }}">{{ $r->house_number }}, Wing {{ $r->wing }}</td></tr>
         <tr><td style="{{ $label }}">Mobile</td><td style="{{ $value }}">{{ $r->contact_number }}</td></tr>
         <tr><td style="{{ $label }}">Email</td><td style="{{ $value }}">{{ $r->email }}</td></tr>
         <tr><td style="{{ $label }}">Team category</td><td style="{{ $value }}">{{ $r->team_category }}</td></tr>
-        <tr><td style="{{ $label }}">Playing role</td><td style="{{ $value }}">{{ $r->player_roles }}</td></tr>
-        <tr><td style="{{ $label }}">Jersey</td><td style="{{ $value }}">{{ $r->jersey_name }} &nbsp;#{{ $r->jersey_number }} &nbsp;&middot;&nbsp; Size {{ $r->tshirt_size }}</td></tr>
+        @if (method_exists($r, 'typeLabel'))
+            <tr><td style="{{ $label }}">Registration type</td><td style="{{ $value }}">{{ $r->typeLabel() }}</td></tr>
+        @endif
+        @if (filled($r->player_roles))
+            <tr><td style="{{ $label }}">Playing role</td><td style="{{ $value }}">{{ $r->player_roles }}</td></tr>
+        @endif
+        @if (filled($r->jersey_name))
+            <tr><td style="{{ $label }}">Jersey</td><td style="{{ $value }}">{{ $r->jersey_name }} &nbsp;#{{ $r->jersey_number }} &nbsp;&middot;&nbsp; Size {{ $r->tshirt_size }}</td></tr>
+        @endif
         @if ($r->is_owner)
             <tr><td style="{{ $label }}">Team owner</td><td style="{{ $value }}">Yes</td></tr>
         @endif
         @if ($r->is_sponsor)
             <tr><td style="{{ $label }}">Sponsor</td><td style="{{ $value }}">Yes</td></tr>
         @endif
-        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $foodCoupons }}<br><span style="color:#9ca3af; font-weight:400; font-size:12px;">1 included + additional bought{{ count($women) + count($kids) ? ' + 1 per woman / kid' : '' }}</span></td></tr>
+        @if (!$isOrder || (int) $r->food_coupon_quantity > 0)
+        <tr><td style="{{ $label }}">Food coupons</td><td style="{{ $value }}">{{ $foodCoupons }}<br><span style="color:#9ca3af; font-weight:400; font-size:12px;">{{ method_exists($r, 'typeLabel') && !$r->is_player ? 'Bought separately (no player registration)' : '1 included + additional bought' }}{{ count($women) + count($kids) ? ' + 1 per woman / kid' : '' }}</span></td></tr>
+        @endif
     </table>
 
     {{-- Guests & extra jerseys --}}
     @if (count($women) || count($kids) || count($extraJerseys))
-        <p style="{{ $heading }}">Guests &amp; jerseys</p>
+        <p style="{{ $heading }}">{{ $isOrder ? 'Additional jerseys' : 'Guests & jerseys' }}</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
             style="border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;">
             <tr style="background:#f3f5f9;">
