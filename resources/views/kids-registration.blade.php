@@ -2472,6 +2472,26 @@
                                             <div class="field-error"></div>
                                         </div>
 
+                                        <div class="field">
+                                            <span class="field-label">Boy or Girl? <span
+                                                    class="req">*</span></span>
+                                            <div class="chip-group">
+                                                <div class="chip">
+                                                    <input type="radio" name="gender" id="genderBoy"
+                                                        value="Boy" required>
+                                                    <label for="genderBoy"><span class="emo"
+                                                            aria-hidden="true">👦</span> Boy</label>
+                                                </div>
+                                                <div class="chip">
+                                                    <input type="radio" name="gender" id="genderGirl"
+                                                        value="Girl" required>
+                                                    <label for="genderGirl"><span class="emo"
+                                                            aria-hidden="true">👧</span> Girl</label>
+                                                </div>
+                                            </div>
+                                            <div class="field-error"></div>
+                                        </div>
+
                                         <div class="row g-3 mb-3">
                                             <div class="col-sm-4">
                                                 <div class="field mb-0">
@@ -2480,9 +2500,10 @@
                                                     <div class="input-icon">
                                                         <i class="fas fa-cake-candles"></i>
                                                         <input type="number" class="form-control" id="age"
-                                                            name="age" placeholder="e.g. 8" min="3"
-                                                            max="17" inputmode="numeric" required>
+                                                            name="age" placeholder="7 to 15" min="7"
+                                                            max="15" inputmode="numeric" required>
                                                     </div>
+                                                    <small class="hint">Open to kids aged 7 to 15.</small>
                                                     <div class="field-error"></div>
                                                 </div>
                                             </div>
@@ -2646,7 +2667,7 @@
                                         <div class="field" id="sizeField">
                                             <span class="field-label">Jersey Size <span class="req">*</span></span>
                                             <div class="chip-group compact">
-                                                @foreach (['XS', 'S', 'M', 'L', 'XL', 'XXL'] as $size)
+                                                @foreach (['XS', 'S', 'M', 'L', 'XL'] as $size)
                                                     <div class="chip">
                                                         <input type="radio" name="tshirt_size"
                                                             id="size{{ $size }}" value="{{ $size }}"
@@ -2941,8 +2962,12 @@
                     },
                     {
                         sel: '#age',
-                        test: v => /^[0-9]{1,2}$/.test(v) && +v >= 3 && +v <= 17,
-                        msg: 'Enter an age between 3 and 17.'
+                        test: v => /^[0-9]{1,2}$/.test(v) && +v >= 7 && +v <= 15,
+                        msg: 'Kids must be between 7 and 15 years old.'
+                    },
+                    {
+                        group: 'gender',
+                        msg: 'Please select boy or girl.'
                     },
                     {
                         sel: '#guardianName',
@@ -3130,7 +3155,7 @@
                         (i + 1) +
                         '</strong><div class="row g-2 mt-1"><div class="col-md-4"><select class="form-control" name="' +
                         prefix +
-                        '[jersey_size]" required><option value="">Jersey Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div><div class="col-md-5"><input class="form-control" name="' +
+                        '[jersey_size]" required><option value="">Jersey Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></div><div class="col-md-5"><input class="form-control" name="' +
                         prefix +
                         '[jersey_name]" maxlength="15" placeholder="Jersey Name" style="text-transform:uppercase" required></div><div class="col-md-3"><input class="form-control" name="' +
                         prefix +

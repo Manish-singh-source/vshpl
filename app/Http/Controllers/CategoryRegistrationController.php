@@ -90,6 +90,9 @@ class CategoryRegistrationController extends Controller
             'payment_screenshot.max' => 'Payment proof must not be larger than 5 MB.',
             'jersey_number.regex' => 'Jersey number must be 1 to 3 digits.',
             'jersey_name.regex' => 'Jersey name can only contain letters, spaces, dots, hyphens and apostrophes.',
+            'age.min' => 'Kids must be between 7 and 15 years old.',
+            'age.max' => 'Kids must be between 7 and 15 years old.',
+            'gender.required' => 'Please select boy or girl.',
         ]);
 
         if ($validator->fails()) {
@@ -144,7 +147,7 @@ class CategoryRegistrationController extends Controller
                 'payment' => 'Pending',
             ];
             $data += $isKids
-                ? ['age' => (int) $request->age, 'guardian_name' => $request->guardian_name]
+                ? ['age' => (int) $request->age, 'gender' => $request->gender, 'guardian_name' => $request->guardian_name]
                 : ['is_owner' => false, 'is_sponsor' => false];
 
             $registration = $model::create($data);
@@ -271,7 +274,7 @@ class CategoryRegistrationController extends Controller
 
         $columns = array_merge(
             ['Reservation Code', 'Type', 'Full Name'],
-            $isKids ? ['Age', 'Parent / Guardian'] : [],
+            $isKids ? ['Age', 'Gender', 'Parent / Guardian'] : [],
             ['Flat No', 'Wing', 'Contact No', 'Email', 'Player Role', 'Jersey Size', 'Jersey Number', 'Jersey Name'],
             ['Additional Jerseys', 'Total Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered At'],
         );
@@ -287,7 +290,7 @@ class CategoryRegistrationController extends Controller
 
                 fputcsv($file, array_merge(
                     [$r->customer_code, $r->typeLabel(), $r->full_name],
-                    $isKids ? [$r->age, $r->guardian_name] : [],
+                    $isKids ? [$r->age, $r->gender, $r->guardian_name] : [],
                     [$r->house_number, $r->wing, $r->contact_number, $r->email, $r->player_roles, $r->tshirt_size, $r->jersey_number, $r->jersey_name],
                     [$extra, $r->jerseyCount(), $r->foodCoupons()['total'], $r->total_amount, $r->payment_method, $r->payment,
                         $r->payment_screenshot ? asset($r->payment_screenshot) : '', optional($r->created_at)->format('d M Y, h:i A')],
@@ -318,7 +321,8 @@ class CategoryRegistrationController extends Controller
     {
         $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
         $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
-        $size = 'required|in:XS,S,M,L,XL,XXL';
+        // Kids jerseys come in XS to XL; women also have XXL.
+        $size = $isKids ? 'required|in:XS,S,M,L,XL' : 'required|in:XS,S,M,L,XL,XXL';
 
         $rules = [
             'is_player' => 'nullable|in:0,1',
@@ -346,7 +350,11 @@ class CategoryRegistrationController extends Controller
         }
 
         return $rules + ($isKids
-            ? ['age' => 'required|integer|min:1|max:18', 'guardian_name' => 'required|string|max:255']
+            ? [
+                'age' => 'required|integer|min:7|max:15',
+                'gender' => 'required|in:Boy,Girl',
+                'guardian_name' => 'required|string|max:255',
+            ]
             : []);
     }
 

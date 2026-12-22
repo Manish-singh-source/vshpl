@@ -203,6 +203,7 @@
                                         <th>Type</th>
                                         @if ($isKids)
                                             <th>Age</th>
+                                            <th>Gender</th>
                                             <th>Parent / Guardian</th>
                                         @endif
                                         <th>Flat No</th>
@@ -225,7 +226,7 @@
                                 <tbody>
                                     @foreach ($registrations as $registration)
                                         @php
-                                            $rowData = $registration->only(['customer_code', 'full_name', 'age', 'guardian_name', 'house_number', 'wing', 'contact_number', 'email', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_player', 'agreement', 'payment', 'payment_method', 'additional_jerseys', 'food_coupon_quantity', 'registration_fee', 'total_amount']);
+                                            $rowData = $registration->only(['customer_code', 'full_name', 'age', 'gender', 'guardian_name', 'house_number', 'wing', 'contact_number', 'email', 'player_roles', 'tshirt_size', 'jersey_number', 'jersey_name', 'is_player', 'agreement', 'payment', 'payment_method', 'additional_jerseys', 'food_coupon_quantity', 'registration_fee', 'total_amount']);
                                             $rowData['team_category'] = $label;
                                             $rowData['type_label'] = $registration->typeLabel();
                                             $rowData['has_jersey'] = $registration->hasJersey();
@@ -253,6 +254,7 @@
                                             <td data-search="{{ $registration->typeLabel() }}"><span class="badge {{ $registration->is_player ? 'bg-success' : 'bg-info text-dark' }}">{{ $registration->typeLabel() }}</span></td>
                                             @if ($isKids)
                                                 <td>{{ $registration->age }}</td>
+                                                <td>{{ $registration->gender ?: '—' }}</td>
                                                 <td>{{ $registration->guardian_name }}</td>
                                             @endif
                                             <td>{{ $registration->house_number }}</td>
@@ -335,8 +337,14 @@
                                     <input type="text" class="form-control" id="e_full_name" maxlength="255"></div>
                                 @if ($isKids)
                                     <div class="col-md-2"><label class="form-label" for="e_age">Age</label>
-                                        <input type="number" class="form-control" id="e_age" min="1" max="18"></div>
-                                    <div class="col-md-4"><label class="form-label" for="e_guardian_name">Parent /
+                                        <input type="number" class="form-control" id="e_age" min="7" max="15"></div>
+                                    <div class="col-md-2"><label class="form-label" for="e_gender">Gender</label>
+                                        <select class="form-select" id="e_gender">
+                                            <option value="">Select</option>
+                                            <option value="Boy">Boy</option>
+                                            <option value="Girl">Girl</option>
+                                        </select></div>
+                                    <div class="col-md-2"><label class="form-label" for="e_guardian_name">Parent /
                                             guardian</label>
                                         <input type="text" class="form-control" id="e_guardian_name" maxlength="255"></div>
                                 @endif
@@ -520,10 +528,11 @@
         }
 
         // ---------- Edit ----------
-        const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+        // Kids jerseys come in XS to XL; women also have XXL.
+        const SIZES = IS_KIDS ? ['XS', 'S', 'M', 'L', 'XL'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
         const FIELDS = ['full_name', 'house_number', 'wing', 'contact_number', 'email', 'player_roles', 'tshirt_size',
             'jersey_number', 'jersey_name', 'food_coupon_quantity'
-        ].concat(IS_KIDS ? ['age', 'guardian_name'] : []);
+        ].concat(IS_KIDS ? ['age', 'gender', 'guardian_name'] : []);
         let currentId = null;
         let currentFee = 600;
         const editModal = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal'));
@@ -723,7 +732,7 @@
                 <h6 class="edit-section">${IS_KIDS ? 'Kid' : 'Player'} details</h6>
                 <div class="view-grid">
                     ${item(IS_KIDS ? "Kid's full name" : "Player's full name", esc(r.full_name))}
-                    ${IS_KIDS ? item('Age', esc(r.age) + ' yrs') + item('Parent / guardian', esc(r.guardian_name)) : ''}
+                    ${IS_KIDS ? item('Age', esc(r.age) + ' yrs') + item('Gender', esc(r.gender || '—')) + item('Parent / guardian', esc(r.guardian_name)) : ''}
                     ${item('Flat / Wing', esc(r.house_number) + ', Wing ' + esc(r.wing))}
                     ${item('Contact no', `<a href="tel:${esc(r.contact_number)}">${esc(r.contact_number)}</a>`)}
                     ${item('Email', `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`)}

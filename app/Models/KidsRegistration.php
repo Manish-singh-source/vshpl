@@ -18,6 +18,7 @@ class KidsRegistration extends Model
         'full_name',
         'is_player',
         'age',
+        'gender',
         'guardian_name',
         'house_number',
         'wing',
