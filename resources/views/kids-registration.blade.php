@@ -1954,6 +1954,22 @@
             color: var(--grape);
         }
 
+        /* Age range under each jersey size */
+        .chip label .size-age {
+            display: block;
+            margin-top: 2px;
+            font-family: 'Nunito', sans-serif;
+            font-size: .68rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .chip input:checked+label .size-age {
+            color: var(--ink);
+        }
+
         .chip label .emo {
             font-size: 1.9rem;
             line-height: 1;
@@ -2667,13 +2683,13 @@
                                         <div class="field" id="sizeField">
                                             <span class="field-label">Jersey Size <span class="req">*</span></span>
                                             <div class="chip-group compact">
-                                                @foreach (['XS', 'S', 'M', 'L', 'XL'] as $size)
+                                                @foreach (['XS' => '7–8 yrs', 'S' => '9–10 yrs', 'M' => '11–12 yrs', 'L' => '13–14 yrs', 'XL' => '15 yrs'] as $size => $ages)
                                                     <div class="chip">
                                                         <input type="radio" name="tshirt_size"
                                                             id="size{{ $size }}" value="{{ $size }}"
                                                             required>
-                                                        <label
-                                                            for="size{{ $size }}">{{ $size }}</label>
+                                                        <label for="size{{ $size }}">{{ $size }}<small
+                                                                class="size-age">{{ $ages }}</small></label>
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -3155,7 +3171,7 @@
                         (i + 1) +
                         '</strong><div class="row g-2 mt-1"><div class="col-md-4"><select class="form-control" name="' +
                         prefix +
-                        '[jersey_size]" required><option value="">Jersey Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></div><div class="col-md-5"><input class="form-control" name="' +
+                        '[jersey_size]" required><option value="">Jersey Size</option><option value="XS">XS (7–8 Years)</option><option value="S">S (9–10 Years)</option><option value="M">M (11–12 Years)</option><option value="L">L (13–14 Years)</option><option value="XL">XL (15 Years)</option></select></div><div class="col-md-5"><input class="form-control" name="' +
                         prefix +
                         '[jersey_name]" maxlength="15" placeholder="Jersey Name" style="text-transform:uppercase" required></div><div class="col-md-3"><input class="form-control" name="' +
                         prefix +
