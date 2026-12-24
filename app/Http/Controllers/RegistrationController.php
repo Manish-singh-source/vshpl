@@ -18,6 +18,14 @@ class RegistrationController extends Controller
     {
         $registrationLimitMessage = 'The 60 registration entries have been completed. We are currently unable to accept any more entries.';
 
+        // Form deactivated: also stops pages that were left open and direct posts
+        if (!config('vshpl.registration_open')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registrations are closed. We are currently unable to accept any more entries.',
+            ], 422);
+        }
+
         // Check before validation so submissions after the limit always receive
         // the clear capacity message, even if the submitted form is incomplete.
         if (Registration::count() >= self::MAX_REGISTRATIONS) {
@@ -269,7 +277,6 @@ class RegistrationController extends Controller
             'wing' => 'sometimes|required|string|max:255',
             'contact_number' => 'sometimes|required|regex:/^[0-9]{10}$/',
             'email' => 'sometimes|required|email|max:255|unique:registrations,email,' . (int) $id,
-            'team_category' => 'sometimes|required|string|max:50',
             'player_roles' => 'sometimes|required|string|max:255',
             'tshirt_size' => 'sometimes|' . $size,
             'jersey_number' => array_merge(['sometimes'], $jerseyNumber),

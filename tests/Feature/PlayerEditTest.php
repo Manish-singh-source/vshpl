@@ -1,0 +1,160 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Registration;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+class PlayerEditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function player(array $overrides = []): Registration
+    {
+        return Registration::create(array_merge([
+            'customer_code' => 'VSH0001', 'full_name' => 'Test Player', 'house_number' => '101', 'wing' => 'A',
+            'contact_number' => '9999999999', 'email' => 'Player@example.com', 'team_category' => 'Men',
+            'player_roles' => 'Batsman', 'tshirt_size' => 'M', 'jersey_number' => '7', 'jersey_name' => 'TEST',
+            'agreement' => 1, 'payment' => 'Done', 'payment_method' => 'qr', 'total_amount' => 1500,
+            'food_coupon_quantity' => 1, 'additional_jersey_quantity' => 0,
+            'women_details' => [['name' => 'Guest', 'jersey_size' => 'S', 'jersey_name' => 'GUEST', 'jersey_number' => '1']],
+        ], $overrides));
+    }
+
+    private function details(array $overrides = []): array
+    {
+        return array_merge([
+            'full_name' => 'New Name', 'contact_number' => '8888888888', 'wing' => 'B', 'house_number' => '202',
+            'player_roles' => 'Bowler', 'tshirt_size' => 'XL', 'jersey_number' => '10', 'jersey_name' => 'newname',
+            'women_details' => [['name' => 'Guest Two', 'jersey_size' => 'L', 'jersey_name' => 'two', 'jersey_number' => '2']],
+        ], $overrides);
+    }
+
+    /** Enter an email in the popup; returns the token of the form it opens. */
+    private function open(string $email): string
+    {
+        $this->postJson('/vshpl/edit/lookup', ['email' => $email])->assertOk();
+
+        return session('vshpl_edit_open');
+    }
+
+    public function test_closed_page_asks_for_email_and_rejects_new_entries(): void
+    {
+        $this->get('/vshpl')->assertOk()->assertSee('emailModal')->assertDontSee('registrationForm');
+        $this->postJson('/vshpl/register', [])->assertStatus(422)->assertJsonPath('success', false);
+        $this->assertSame(0, Registration::count());
+    }
+
+    public function test_original_form_returns_when_registration_is_open(): void
+    {
+        config(['vshpl.registration_open' => true]);
+        $this->get('/vshpl')->assertOk()->assertSee('registrationForm');
+        $this->postJson('/vshpl/register', [])->assertStatus(422)->assertJsonPath('message', 'Validation failed');
+    }
+
+    public function test_unknown_email_is_refused(): void
+    {
+        $this->player();
+        $this->postJson('/vshpl/edit/lookup', ['email' => 'other@example.com'])->assertNotFound();
+        $this->postJson('/vshpl/edit/save', $this->details())->assertForbidden();
+    }
+
+    public function test_player_edits_only_their_own_details(): void
+    {
+        $player = $this->player();
+        $other = $this->player(['customer_code' => 'VSH0002', 'email' => 'other@example.com']);
+
+        $token = $this->open('player@EXAMPLE.com');
+        $this->get('/vshpl')->assertOk()->assertSee('VSH0001')->assertSee('Test Player')
+            ->assertDontSee('name="jersey', false)->assertDontSee('Jersey details')->assertDontSee('Batsman')->assertDontSee('GUEST')->assertDontSee('Player@example.com');
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token, 
+            'id' => $other->id, 'payment' => 'Pending', 'total_amount' => 1, 'email' => 'hack@example.com',
+            'women_details' => [
+                ['name' => 'Guest Two', 'jersey_size' => 'L', 'jersey_name' => 'two', 'jersey_number' => '2'],
+                ['name' => 'Extra', 'jersey_size' => 'L', 'jersey_name' => 'extra', 'jersey_number' => '3'],
+            ],
+        ]))->assertOk();
+
+        $player->refresh();
+        $this->assertSame(['New Name', '8888888888', 'B', '202'], [$player->full_name, $player->contact_number, $player->wing, $player->house_number]);
+        // Locked: role, jersey, guests, payment and email
+        $this->assertSame(['Batsman', 'M', '7', 'TEST'], [$player->player_roles, $player->tshirt_size, $player->jersey_number, $player->jersey_name]);
+        $this->assertSame('GUEST', $player->women_details[0]['jersey_name']);
+        $this->assertCount(1, $player->women_details);
+        $this->assertSame(['Done', 'Player@example.com', 1500], [$player->payment, $player->email, (int) $player->total_amount]);
+        $this->assertSame('Test Player', $other->refresh()->full_name);
+
+        // Editing ends after saving
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token]))->assertForbidden();
+    }
+
+    public function test_player_uploads_a_photo(): void
+    {
+        $public = sys_get_temp_dir() . '/vshpl-test-' . uniqid();
+        $this->app->usePublicPath($public);
+        try {
+            $player = $this->player();
+            $token = $this->open($player->email);
+
+            foreach ([UploadedFile::fake()->create('notes.pdf', 10), UploadedFile::fake()->image('big.jpg')->size(3000)] as $bad) {
+                $this->post('/vshpl/edit/save', $this->details(['edit_token' => $token, 'profile_image' => $bad]), ['Accept' => 'application/json'])
+                    ->assertStatus(422)->assertJsonValidationErrors('profile_image');
+            }
+
+            $this->post('/vshpl/edit/save', $this->details(['edit_token' => $token, 'profile_image' => UploadedFile::fake()->image('me.jpg')]), ['Accept' => 'application/json'])
+                ->assertOk();
+            $this->assertFileExists($public . '/' . $player->refresh()->profile_image);
+        } finally {
+            File::deleteDirectory($public);
+        }
+    }
+
+    public function test_old_edit_page_is_turned_off(): void
+    {
+        $player = $this->player();
+        $this->get('/vshpl/edit-player-details')->assertRedirect('/vshpl');
+        $this->post('/vshpl/edit-registration', ['wing' => 'A', 'house_number' => '101'])->assertRedirect('/vshpl');
+        $this->put("/vshpl/update-user-registration/{$player->id}", ['full_name' => 'X', 'tshirt_size' => 'XL', 'wing' => 'A', 'house_number' => '101'])
+            ->assertRedirect('/vshpl');
+        $this->assertSame('M', $player->refresh()->tshirt_size);
+    }
+
+    public function test_refresh_returns_to_the_email_step(): void
+    {
+        $this->player();
+        $this->open('player@example.com');
+        $this->get('/vshpl')->assertSee('editForm')->assertDontSee('id="emailModal"', false);
+        $this->get('/vshpl')->assertSee('id="emailModal"', false)->assertDontSee('VSH0001')->assertDontSee('Test Player');
+    }
+
+    public function test_two_open_forms_each_save_their_own_player(): void
+    {
+        $first = $this->player();
+        $second = $this->player(['customer_code' => 'VSH0002', 'email' => 'other@example.com']);
+        $firstToken = $this->open($first->email);
+        $this->open($second->email);
+
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $firstToken]))->assertOk();
+        $this->assertSame(['New Name', 'Test Player'], [$first->refresh()->full_name, $second->refresh()->full_name]);
+    }
+
+    public function test_admin_cannot_change_team_category(): void
+    {
+        $player = $this->player();
+        $this->putJson("/vshpl/update-registration/{$player->id}", ['full_name' => 'Admin Edit', 'team_category' => 'Kids'])->assertOk();
+        $player->refresh();
+        $this->assertSame(['Admin Edit', 'Men'], [$player->full_name, $player->team_category]);
+    }
+
+    public function test_invalid_details_are_reported_and_not_saved(): void
+    {
+        $player = $this->player();
+        $token = $this->open($player->email);
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token, 'contact_number' => '12']))
+            ->assertStatus(422)->assertJsonValidationErrors(['contact_number']);
+        $this->assertSame('Test Player', $player->refresh()->full_name);
+    }
+}

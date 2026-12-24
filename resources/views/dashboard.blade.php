@@ -316,11 +316,7 @@
                                 <div class="col-md-5"><label class="form-label">Email</label>
                                     <input type="email" class="form-control" id="e_email"></div>
                                 <div class="col-md-3"><label class="form-label">Team category</label>
-                                    <select class="form-select" id="e_team_category">
-                                        @foreach (['Men', 'Women', 'Kids'] as $c)
-                                            <option value="{{ $c }}">{{ $c }}</option>
-                                        @endforeach
-                                    </select></div>
+                                    <input type="text" class="form-control" id="e_team_category" disabled></div>
                                 <div class="col-md-4"><label class="form-label">Player role</label>
                                     <select class="form-select" id="e_player_roles">
                                         @foreach (['Batsman', 'Bowler', 'All-rounder', 'Wicket-keeper'] as $role)
@@ -728,7 +724,6 @@
                 wing: $('#e_wing').val(),
                 contact_number: $('#e_contact_number').val().trim(),
                 email: $('#e_email').val().trim(),
-                team_category: $('#e_team_category').val(),
                 player_roles: $('#e_player_roles').val(),
                 tshirt_size: $('#e_tshirt_size').val(),
                 jersey_number: $('#e_jersey_number').val().trim(),

@@ -2,23 +2,23 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\PlayerEditController;
 use App\Http\Controllers\CategoryRegistrationController;
 use App\Http\Controllers\VehicleServiceController;
 use App\Http\Controllers\BusinessDirectoryController;
 use App\Http\Controllers\GaneshUtsavController;
 
 Route::prefix('/vshpl')->group(function () {
-    Route::get('/', function () {
-        return view('index');
-    })->name('register.form');
+    // Registration form while open; otherwise players edit their entry by email (config/vshpl.php)
+    Route::get('/', [PlayerEditController::class, 'show'])->name('register.form');
+    Route::post('/edit/lookup', [PlayerEditController::class, 'lookup'])->middleware('throttle:15,1')->name('player.edit.lookup');
+    Route::post('/edit/save', [PlayerEditController::class, 'update'])->name('player.edit.save');
     Route::post('/register', [RegistrationController::class, 'store'])->name('register.registration');
 
-    Route::get('/edit-player-details', function () {
-        return view('edit-player-details');
-    })->name('edit-player-details');
-
-    Route::post('/edit-registration', [RegistrationController::class, 'editPlayerDetails'])->name('edit.registration');
-    Route::put('/update-user-registration/{id}', [RegistrationController::class, 'updatePlayerDetails'])->name('update.user.registration');
+    // Old edit page (wing + flat number only) is turned off: old links and open pages go to /vshpl
+    Route::get('/edit-player-details', fn() => redirect()->route('register.form'))->name('edit-player-details');
+    Route::post('/edit-registration', fn() => redirect()->route('register.form', [], 303));
+    Route::put('/update-user-registration/{id}', fn() => redirect()->route('register.form', [], 303));
 
     Route::get('/admin', function () {
         $registrations = \App\Models\Registration::all();
