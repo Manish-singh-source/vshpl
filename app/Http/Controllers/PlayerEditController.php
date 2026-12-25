@@ -10,13 +10,16 @@ use Illuminate\Support\Str;
 
 /**
  * Public /vshpl page. While registration is closed, a player enters their
- * registered email and edits their own photo and basic details. Role, jersey and
- * guest details are not shown. Each email lookup opens the form once under a
+ * registered email or mobile number and edits their own photo, payment screenshot and jersey size.
+ * Nothing else is shown or saved. Each lookup opens the form once under a
  * random token; the session maps that token to the entry, so a form can only save
- * its own entry and a refresh or new visit starts at the email step again.
+ * its own entry and a refresh or new visit starts at the lookup step again.
  */
 class PlayerEditController extends Controller
 {
+    /** Same sizes as the registration form and the admin */
+    private const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
     /** Session: token => registration id, for every form opened in this session */
     private const EDITS = 'vshpl_edits';
 
@@ -33,24 +36,49 @@ class PlayerEditController extends Controller
 
         // Personal details: do not let the browser keep a copy of this page
         return response()
-            ->view('vshpl-edit', ['registration' => $this->find($request, $token), 'editToken' => $token])
+            ->view('vshpl-edit', ['registration' => $this->find($request, $token), 'editToken' => $token, 'sizes' => self::SIZES])
             ->header('Cache-Control', 'no-store, private');
     }
 
     public function lookup(Request $request): JsonResponse
     {
-        $request->validate(['email' => 'required|string|email|max:255'], [
-            'email.*' => 'Enter a valid email address.',
+        $request->validate(['contact' => 'required|string|max:255'], [
+            'contact.*' => 'Enter your registered email or mobile number.',
         ]);
 
-        $registration = Registration::whereRaw('LOWER(email) = ?', [Str::lower(trim($request->email))])->first();
+        $contact = trim($request->contact);
+        $isEmail = str_contains($contact, '@');
 
-        if (!$registration) {
+        if ($isEmail) {
+            $matches = Registration::whereRaw('LOWER(email) = ?', [Str::lower($contact)])->limit(1)->get();
+        } else {
+            // Accept 98765 43210, 098765-43210 and +91 98765 43210
+            $mobile = preg_replace('/^(?:\+?91|0)(?=\d{10}$)/', '', preg_replace('/[\s()-]+/', '', $contact));
+            if (!preg_match('/^\d{10}$/', $mobile)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Enter a valid email address or 10-digit mobile number.',
+                ], 422);
+            }
+            $matches = Registration::where('contact_number', $mobile)->limit(2)->get();
+        }
+
+        if ($matches->isEmpty()) {
             return response()->json([
                 'success' => false,
-                'message' => 'No registration was found for this email. Please use the email you registered with.',
+                'message' => 'No registration was found. Please use the email or mobile number you registered with.',
             ], 404);
         }
+
+        // Mobile numbers are not unique (e.g. one family phone), so never guess which player it is
+        if ($matches->count() > 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'More than one player uses this mobile number. Please enter your registered email instead.',
+            ], 409);
+        }
+
+        $registration = $matches->first();
 
         $token = Str::random(40);
         $request->session()->put(self::EDITS . '.' . $token, $registration->id);
@@ -66,29 +94,31 @@ class PlayerEditController extends Controller
         if (!$registration) {
             return response()->json([
                 'success' => false,
-                'message' => 'Your editing session has ended. Please reload the page and enter your email again.',
+                'message' => 'Your editing session has ended. Please reload the page and enter your email or mobile number again.',
             ], 403);
         }
 
-        // Only these fields are saved; role, jersey, guests and payment are ignored if sent
+        // Only these fields are saved; anything else sent is ignored. A screenshot does not
+        // change the payment status or method: the admin still verifies it.
         $data = $request->validate([
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'full_name' => 'required|string|max:255',
-            'contact_number' => 'required|regex:/^[0-9]{10}$/',
-            'wing' => 'required|in:A,B,C,D,E',
-            'house_number' => 'required|string|max:255',
+            'payment_screenshot' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'tshirt_size' => 'required|in:' . implode(',', self::SIZES),
         ], [
-            'contact_number.regex' => 'Mobile number must be exactly 10 digits.',
             'profile_image.*' => 'Please choose a JPG or PNG photo, up to 2 MB.',
+            'payment_screenshot.*' => 'Please choose a JPG or PNG screenshot, up to 5 MB.',
+            'tshirt_size.*' => 'Please select your jersey size.',
         ]);
 
         try {
-            unset($data['profile_image']);
-            if ($request->hasFile('profile_image')) {
-                $file = $request->file('profile_image');
-                $filename = time() . '_' . Str::random(8) . '.' . $file->extension();
-                $file->move(public_path('uploads/profile_images'), $filename);
-                $data['profile_image'] = 'uploads/profile_images/' . $filename;
+            foreach (['profile_image' => 'uploads/profile_images', 'payment_screenshot' => 'uploads/payment_screenshots'] as $field => $folder) {
+                unset($data[$field]); // nothing chosen: keep the current image
+                if ($request->hasFile($field)) {
+                    $file = $request->file($field);
+                    $filename = time() . '_' . Str::random(8) . '.' . $file->extension();
+                    $file->move(public_path($folder), $filename);
+                    $data[$field] = $folder . '/' . $filename;
+                }
             }
 
             $registration->update($data);

@@ -1,4 +1,4 @@
-{{-- /vshpl while registration is closed: email popup, then the player's photo and basic details. Nothing else is shown.
+{{-- /vshpl while registration is closed: email/mobile popup, then the player's photo, jersey size and payment screenshot. Nothing else is shown.
      The original registration form is index.blade.php (see config/vshpl.php). --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -73,7 +73,7 @@
                             @if (!$registration)
                                 <div class="closed-note">
                                     <h2 class="section-title justify-content-center"><span class="name">Registrations are closed</span></h2>
-                                    <p>All player entries are full. Already registered? Add your player photo or update your basic details.</p>
+                                    <p>All player entries are full. Already registered? Add your player photo, change your jersey size or upload your payment screenshot.</p>
                                     <button type="button" class="btn-play" data-bs-toggle="modal" data-bs-target="#emailModal">
                                         <i class="fas fa-pen"></i> Edit my details
                                     </button>
@@ -106,46 +106,29 @@
 
                                     <section class="basic-box">
                                         <div class="field">
-                                            <label class="field-label" for="fullName">Player's Full Name <span class="req">*</span></label>
-                                            <div class="input-icon">
-                                                <i class="fas fa-user"></i>
-                                                <input type="text" class="form-control" id="fullName" name="full_name"
-                                                    value="{{ $registration->full_name }}" maxlength="255" autocomplete="name">
-                                            </div>
-                                            <div class="field-error"></div>
-                                        </div>
-
-                                        <div class="field">
-                                            <label class="field-label" for="contactNumber">Mobile Number <span class="req">*</span></label>
-                                            <div class="input-icon">
-                                                <i class="fas fa-phone"></i>
-                                                <input type="tel" class="form-control digits" id="contactNumber" name="contact_number"
-                                                    value="{{ $registration->contact_number }}" inputmode="numeric" maxlength="10" autocomplete="tel">
-                                            </div>
-                                            <div class="field-error"></div>
-                                        </div>
-
-                                        <div class="field">
-                                            <span class="field-label">Select Your Wing <span class="req">*</span></span>
-                                            <div class="chip-group compact wings">
-                                                @foreach (['A', 'B', 'C', 'D', 'E'] as $wing)
+                                            <span class="field-label" id="sizeLabel">Jersey Size <span class="req">*</span></span>
+                                            <div class="chip-group compact" role="radiogroup" aria-labelledby="sizeLabel">
+                                                @foreach ($sizes as $size)
                                                     <div class="chip">
-                                                        <input type="radio" name="wing" id="wing{{ $wing }}" value="{{ $wing }}" @checked($registration->wing === $wing)>
-                                                        <label for="wing{{ $wing }}">{{ $wing }}</label>
+                                                        <input type="radio" name="tshirt_size" id="size{{ $size }}" value="{{ $size }}" @checked($registration->tshirt_size === $size)>
+                                                        <label for="size{{ $size }}">{{ $size }}</label>
                                                     </div>
                                                 @endforeach
                                             </div>
-                                            <div class="field-error"></div>
+                                            <div class="field-error" role="alert"></div>
                                         </div>
 
-                                        <div class="field mb-0">
-                                            <label class="field-label" for="houseNumber">Flat / House Number <span class="req">*</span></label>
-                                            <div class="input-icon">
-                                                <i class="fas fa-house"></i>
-                                                <input type="text" class="form-control" id="houseNumber" name="house_number"
-                                                    value="{{ $registration->house_number }}" maxlength="255">
+                                        {{-- The uploaded screenshot itself is not shown: it can contain bank details --}}
+                                        <div class="field payment-field mb-0">
+                                            <label class="field-label" for="paymentScreenshot">Payment Screenshot</label>
+                                            <div class="dropzone" id="paymentDrop">
+                                                <i class="fas fa-receipt"></i>
+                                                <div class="dz-title" id="paymentTitle">{{ $registration->payment_screenshot ? 'Screenshot already uploaded' : 'Tap to upload payment screenshot' }}</div>
+                                                <div class="dz-sub" id="paymentHint">{{ $registration->payment_screenshot ? 'Tap only if you need to replace it.' : 'Only if you paid the registration fee online.' }}</div>
+                                                <input type="file" id="paymentScreenshot" name="payment_screenshot" accept="image/jpeg,image/png,image/webp">
                                             </div>
-                                            <div class="field-error"></div>
+                                            <img id="paymentPreview" class="payment-preview" alt="Payment screenshot preview">
+                                            <div class="field-error" role="alert"></div>
                                         </div>
                                     </section>
 
@@ -172,14 +155,14 @@
                     <div class="modal-body">
                         <div class="trophy"><i class="fas fa-camera"></i></div>
                         <h3 id="emailModalLabel">Find your entry</h3>
-                        <p>Enter the email you registered with to add your photo or update your basic details.</p>
+                        <p>Enter the email or mobile number you registered with to update your photo, jersey size or payment screenshot.</p>
                         <form id="emailForm" novalidate>
                             <div class="field">
-                                <label class="field-label" for="lookupEmail">Registered Email</label>
+                                <label class="field-label" for="lookupContact">Registered Email or Mobile Number</label>
                                 <div class="input-icon">
-                                    <i class="fas fa-envelope"></i>
-                                    <input type="email" class="form-control" id="lookupEmail" name="email"
-                                        placeholder="you@example.com" autocomplete="email" maxlength="255">
+                                    <i class="fas fa-user"></i>
+                                    <input type="text" class="form-control" id="lookupContact" name="contact" inputmode="email" autocapitalize="none" spellcheck="false"
+                                        placeholder="Email or 10-digit mobile" autocomplete="email" maxlength="255">
                                 </div>
                                 <div class="field-error" role="alert"></div>
                             </div>
@@ -222,10 +205,10 @@
                 return (xhr.responseJSON && xhr.responseJSON.message) || 'Something went wrong. Please try again.';
             }
 
-            // ---------- Email popup (opened by the "Edit my details" button) ----------
+            // ---------- Email/mobile popup (opened by the "Edit my details" button) ----------
             var emailModal = document.getElementById('emailModal');
             if (emailModal) {
-                emailModal.addEventListener('shown.bs.modal', () => $('#lookupEmail').trigger('focus'));
+                emailModal.addEventListener('shown.bs.modal', () => $('#lookupContact').trigger('focus'));
             }
 
             $('#emailForm').on('submit', function(e) {
@@ -241,28 +224,21 @@
             });
 
             // ---------- Edit form ----------
-            $('.digits').on('input', function() {
-                this.value = this.value.replace(/[^0-9]/g, '');
-            });
             $('#editForm').on('input change', ':input', function() {
                 $(this).closest('.field').removeClass('invalid');
             });
 
-            // ---------- Photo: phone photos are often over 2 MB, so shrink before uploading ----------
-            var photo = null; // the file that will be sent
-            var photoJob = 0;
+            // ---------- Images: phone photos are often over the limit, so shrink before uploading ----------
+            var images = {}; // field name => the file that will be sent
+            var jobs = {};
 
-            function photoError(text) {
-                $('.photo-field').addClass('invalid').find('.field-error').text(text);
-            }
-
-            function shrink(file) {
+            function shrink(file, maxSide) {
                 return new Promise(function(resolve, reject) {
                     var img = new Image();
                     var url = URL.createObjectURL(file);
                     img.onerror = function() { URL.revokeObjectURL(url); reject(); };
                     img.onload = function() {
-                        var scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+                        var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
                         var canvas = document.createElement('canvas');
                         canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
                         canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -277,34 +253,56 @@
                 });
             }
 
-            $('#profileImage').on('change', function() {
-                var file = this.files[0];
-                this.value = ''; // allows picking the same photo again; `photo` is what gets sent
-                if (!file) return;
-                var job = ++photoJob;
-                var $save = $('#saveBtn').prop('disabled', true);
-                shrink(file).then(function(blob) {
-                    if (job !== photoJob) return;
-                    photo = blob;
-                    $('#photoCircle img').remove();
-                    $('#photoCircle').append($('<img>', { src: URL.createObjectURL(blob), alt: 'Your new photo' }));
-                    $('.photo-field').removeClass('missing invalid');
-                    $('#photoTitle').text('New photo selected');
-                    $('#photoHint').text('Tap Save Changes to upload it.');
-                    $('#photoBtn').text('Change photo');
-                }).catch(function() {
-                    if (job === photoJob) photoError('This photo could not be opened. Please choose a JPG or PNG photo.');
-                }).finally(function() {
-                    if (job === photoJob) $save.prop('disabled', false);
+            function onPick(input, maxSide, show) {
+                $(input).on('change', function() {
+                    var name = this.name;
+                    var file = this.files[0];
+                    this.value = ''; // allows picking the same image again; `images` is what gets sent
+                    if (!file) return;
+                    var $field = $(this).closest('.field');
+                    var job = jobs[name] = {};
+                    job.busy = true;
+                    $('#saveBtn').prop('disabled', true);
+                    shrink(file, maxSide).then(function(blob) {
+                        if (job !== jobs[name]) return;
+                        images[name] = blob;
+                        $field.removeClass('missing invalid');
+                        show(URL.createObjectURL(blob));
+                    }).catch(function() {
+                        if (job === jobs[name]) {
+                            $field.addClass('invalid').find('.field-error').text('This image could not be opened. Please choose a JPG or PNG image.');
+                        }
+                    }).finally(function() {
+                        job.busy = false;
+                        $('#saveBtn').prop('disabled', Object.values(jobs).some(j => j.busy));
+                    });
                 });
+            }
+
+            onPick('#profileImage', 1200, function(url) {
+                $('#photoCircle img').remove();
+                $('#photoCircle').append($('<img>', { src: url, alt: 'Your new photo' }));
+                $('#photoTitle').text('New photo selected');
+                $('#photoHint').text('Tap Save Changes to upload it.');
+                $('#photoBtn').text('Change photo');
+            });
+
+            // Kept larger than the photo so the transaction number stays readable
+            onPick('#paymentScreenshot', 2400, function(url) {
+                $('#paymentDrop').addClass('has-file');
+                $('#paymentTitle').text('New screenshot selected');
+                $('#paymentHint').text('Tap Save Changes to upload it.');
+                $('#paymentPreview').attr('src', url).show();
             });
 
             $('#editForm').on('submit', function(e) {
                 e.preventDefault();
                 var $form = $(this);
                 var formData = new FormData(this);
-                formData.delete('profile_image');
-                if (photo) formData.append('profile_image', photo, 'photo.jpg');
+                ['profile_image', 'payment_screenshot'].forEach(function(name) {
+                    formData.delete(name);
+                    if (images[name]) formData.append(name, images[name], name + '.jpg');
+                });
                 var $btn = $('#saveBtn').prop('disabled', true);
                 $btn.find('span').text('Saving...');
                 $form.find('.field').removeClass('invalid');
