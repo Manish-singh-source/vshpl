@@ -207,11 +207,21 @@ class PlayerEditTest extends TestCase
         $this->assertSame(['Admin Edit', 'Men'], [$player->full_name, $player->team_category]);
     }
 
+    public function test_xxxl_can_be_chosen_by_the_player_and_kept_by_the_admin(): void
+    {
+        $player = $this->player();
+        $token = $this->open($player->email);
+        $this->get('/vshpl')->assertSee('value="XXXL"', false);
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token, 'tshirt_size' => 'XXXL']))->assertOk();
+        $this->putJson("/vshpl/update-registration/{$player->id}", ['full_name' => 'Admin Edit', 'tshirt_size' => 'XXXL'])->assertOk();
+        $this->assertSame(['Admin Edit', 'XXXL'], [$player->refresh()->full_name, $player->tshirt_size]);
+    }
+
     public function test_invalid_details_are_reported_and_not_saved(): void
     {
         $player = $this->player();
         $token = $this->open($player->email);
-        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token, 'tshirt_size' => 'XXXL']))
+        $this->postJson('/vshpl/edit/save', $this->details(['edit_token' => $token, 'tshirt_size' => '4XL']))
             ->assertStatus(422)->assertJsonValidationErrors(['tshirt_size']);
         $this->assertSame('M', $player->refresh()->tshirt_size);
     }

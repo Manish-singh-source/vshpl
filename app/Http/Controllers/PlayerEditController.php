@@ -17,8 +17,8 @@ use Illuminate\Support\Str;
  */
 class PlayerEditController extends Controller
 {
-    /** Same sizes as the registration form and the admin */
-    private const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+    /** Same sizes as the admin edit window (dashboard.blade.php and RegistrationController::update) */
+    private const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
     /** Session: token => registration id, for every form opened in this session */
     private const EDITS = 'vshpl_edits';

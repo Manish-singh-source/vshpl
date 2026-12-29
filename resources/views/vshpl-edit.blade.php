@@ -26,7 +26,7 @@
 
         @media (max-width: 575.98px) {
             .basic-box .field { margin-bottom: .9rem; }
-            .basic-box .chip-group { gap: .4rem; }
+            .basic-box .chip-group { grid-template-columns: repeat(4, 1fr); gap: .4rem; }
             .step-actions { gap: 8px; }
             .step-actions .btn-play, .step-actions .btn-ghost { font-size: 1.1rem; padding: .7rem 1rem; }
             .step-actions .btn-play { flex: 1; }

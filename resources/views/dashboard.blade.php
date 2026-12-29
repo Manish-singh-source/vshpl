@@ -449,7 +449,7 @@
 
         let currentId = null;
         let currentFee = 1000;
-        const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+        const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 
         function esc(v) {
             return $('<div>').text(v ?? '').html();

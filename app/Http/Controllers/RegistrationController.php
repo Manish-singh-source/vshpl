@@ -267,7 +267,7 @@ class RegistrationController extends Controller
     {
         $jerseyName = ['required', 'string', 'max:15', 'regex:/^[A-Za-z][A-Za-z .\'-]*$/'];
         $jerseyNumber = ['required', 'regex:/^[0-9]{1,3}$/'];
-        $size = 'required|in:XS,S,M,L,XL,XXL';
+        $size = 'required|in:XS,S,M,L,XL,XXL,XXXL';
 
         $validator = Validator::make($request->all(), [
             'payment' => 'sometimes|required|in:pending,done,Pending,Done',
