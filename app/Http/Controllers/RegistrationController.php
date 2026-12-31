@@ -416,7 +416,7 @@ class RegistrationController extends Controller
             "Expires"             => "0"
         );
 
-        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Sponsor', 'Agreement', 'Payment Status', 'Payment Proof');
+        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Sponsor', 'Agreement', 'Payment Status', 'Payment Proof', 'Registered On');
 
         $callback = function () use ($registrations, $columns) {
             $file = fopen('php://output', 'w');
@@ -439,7 +439,7 @@ class RegistrationController extends Controller
                 $row['Agreement']  = $registration->agreement ? 'Yes' : 'No';
                 $row['Payment Status']  = ucfirst($registration->payment);
 
-                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Sponsor'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : ''));
+                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Sponsor'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : '', $registration->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y') ?? '')); // date in India time
             }
 
             fclose($file);

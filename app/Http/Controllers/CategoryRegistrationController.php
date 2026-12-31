@@ -276,7 +276,7 @@ class CategoryRegistrationController extends Controller
             ['Reservation Code', 'Type', 'Full Name'],
             $isKids ? ['Age', 'Gender', 'Parent / Guardian'] : [],
             ['Flat No', 'Wing', 'Contact No', 'Email', 'Player Role', 'Jersey Size', 'Jersey Number', 'Jersey Name'],
-            ['Additional Jerseys', 'Total Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered At'],
+            ['Additional Jerseys', 'Total Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered On'],
         );
 
         $callback = function () use ($registrations, $columns, $isKids) {
@@ -293,7 +293,7 @@ class CategoryRegistrationController extends Controller
                     $isKids ? [$r->age, $r->gender, $r->guardian_name] : [],
                     [$r->house_number, $r->wing, $r->contact_number, $r->email, $r->player_roles, $r->tshirt_size, $r->jersey_number, $r->jersey_name],
                     [$extra, $r->jerseyCount(), $r->foodCoupons()['total'], $r->total_amount, $r->payment_method, $r->payment,
-                        $r->payment_screenshot ? asset($r->payment_screenshot) : '', optional($r->created_at)->format('d M Y, h:i A')],
+                        $r->payment_screenshot ? asset($r->payment_screenshot) : '', $r->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y') ?? ''], // date in India time
                 ));
             }
 
