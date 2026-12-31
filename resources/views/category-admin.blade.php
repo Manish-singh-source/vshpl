@@ -220,6 +220,7 @@
                                         <th>Payment Method</th>
                                         <th>Payment Status</th>
                                         <th>Payment Proof</th>
+                                        <th>Registered On</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -232,7 +233,9 @@
                                             $rowData['has_jersey'] = $registration->hasJersey();
                                             $rowData['photo_url'] = $registration->profile_image ? asset($registration->profile_image) : null;
                                             $rowData['proof_url'] = $registration->payment_screenshot ? asset($registration->payment_screenshot) : null;
-                                            $rowData['registered_at'] = optional($registration->created_at)->format('d M Y, h:i A');
+                                            // Saved in UTC, shown in India time
+                                            $registeredAt = $registration->created_at?->copy()->timezone('Asia/Kolkata');
+                                            $rowData['registered_at'] = $registeredAt?->format('d M Y, h:i A');
                                             $food = $registration->foodCoupons();
                                             $rowData['food_label'] = $food['label'];
                                             $isDone = $registration->payment === 'Done';
@@ -299,6 +302,8 @@
                                                     No Proof
                                                 @endif
                                             </td>
+                                            <td style="white-space: nowrap;" data-order="{{ $registeredAt?->timestamp ?? 0 }}">
+                                                {{ $registeredAt?->format('d M Y') ?? '—' }}</td>
                                             <td>
                                                 <div class="action-group">
                                                     <button type="button" class="action-btn view view-btn"
