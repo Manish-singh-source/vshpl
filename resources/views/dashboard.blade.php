@@ -73,7 +73,7 @@
                             <a href="{{ route('admin.category', 'kids') }}" class="btn text-white"
                                 style="background:#7b5cff"><i class="fas fa-child me-1"></i> Kids Registrations</a>
                             <a href="{{ route('export.registrations.list') }}" class="btn btn-warning"><i
-                                    class="fas fa-file-csv me-1"></i> Export CSV</a>
+                                    class="fas fa-file-excel me-1"></i> Export Excel</a>
                         </div>
                     </div>
                     <!-- Overview stats -->

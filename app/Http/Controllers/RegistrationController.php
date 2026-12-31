@@ -6,6 +6,7 @@ use Laravolt\Avatar\Avatar;
 use App\Mail\CricketRegistrationMail;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Support\ExcelSheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Log, Mail, Validator};
 use Illuminate\Support\Str;
@@ -404,48 +405,45 @@ class RegistrationController extends Controller
         }
     }
 
+    /** Excel file for the admin: every registration with the player's photo in its row. */
     public function export()
     {
-        $registrations = Registration::all();
-        $fileName = "registrations.csv";
-        $headers = array(
-            "Content-type"        => "text/csv",
-            "Content-Disposition" => "attachment; filename=$fileName",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
-        );
+        $columns = [
+            'Reservation Code' => 17, 'Photo' => 15, 'Full Name' => 26, 'Flat No' => 10, 'Wing' => 9, 'Contact No' => 14, 'Email' => 32,
+            'Team Category' => 15, 'Player Roles' => 24, 'T-Shirt Size' => 13, 'Jersey Number' => 15, 'Jersey Name' => 18, 'Women' => 9, 'Kids' => 8,
+            'Additional Jerseys' => 19, 'Food Coupons' => 28, 'Food Coupons (total to hand out)' => 33, 'Total Amount' => 14, 'Payment Method' => 17,
+            'Owner' => 9, 'Sponsor' => 10, 'Agreement' => 12, 'Payment Status' => 16, 'Payment Proof' => 40, 'Registered On' => 16,
+        ];
 
-        $columns = array('Reservation Code', 'Full Name', 'Flat No', 'Wing', 'Contact No', 'Email', 'Team Category', 'Player Roles', 'T-Shirt Size', 'Jersey Number', 'Jersey Name', 'Women', 'Kids', 'Additional Jerseys', 'Food Coupons', 'Food Coupons (total to hand out)', 'Total Amount', 'Payment Method', 'Owner', 'Sponsor', 'Agreement', 'Payment Status', 'Payment Proof', 'Registered On');
+        $rows = Registration::all()->map(fn (Registration $registration) => [
+            $registration->customer_code,
+            ['photo' => $registration->profile_image],
+            $registration->full_name,
+            $registration->house_number,
+            $registration->wing,
+            $registration->contact_number,
+            $registration->email,
+            $registration->team_category,
+            $registration->player_roles,
+            $registration->tshirt_size,
+            $registration->jersey_number,
+            $registration->jersey_name,
+            count($registration->women_details ?? []),
+            count($registration->kids_details ?? []),
+            (int) $registration->additional_jersey_quantity,
+            $registration->foodCoupons()['label'],
+            $registration->foodCoupons()['total'],
+            is_numeric($registration->total_amount) ? $registration->total_amount + 0 : $registration->total_amount,
+            $registration->payment_method,
+            $registration->is_owner ? 'Yes' : 'No',
+            $registration->is_sponsor ? 'Yes' : 'No',
+            $registration->agreement ? 'Yes' : 'No',
+            ucfirst($registration->payment),
+            $registration->payment_screenshot ? ['link' => asset($registration->payment_screenshot)] : null,
+            $registration->created_at?->copy()->timezone('Asia/Kolkata'), // date in India time
+        ]);
 
-        $callback = function () use ($registrations, $columns) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
-
-            foreach ($registrations as $registration) {
-                $row['Reservation Code']  = $registration->customer_code;
-                $row['Full Name']    = $registration->full_name;
-                $row['Flat No']  = $registration->house_number;
-                $row['Wing']  = $registration->wing;
-                $row['Contact No']  = $registration->contact_number;
-                $row['Email']  = $registration->email;
-                $row['Team Category']  = $registration->team_category;
-                $row['Player Roles']  = $registration->player_roles;
-                $row['T-Shirt Size']  = $registration->tshirt_size;
-                $row['Jersey Number']  = $registration->jersey_number;
-                $row['Jersey Name']  = $registration->jersey_name;
-                $row['Owner']  = $registration->is_owner ? 'Yes' : 'No';
-                $row['Sponsor']  = $registration->is_sponsor ? 'Yes' : 'No';
-                $row['Agreement']  = $registration->agreement ? 'Yes' : 'No';
-                $row['Payment Status']  = ucfirst($registration->payment);
-
-                fputcsv($file, array($row['Reservation Code'], $row['Full Name'], $row['Flat No'], $row['Wing'], $row['Contact No'], $row['Email'], $row['Team Category'], $row['Player Roles'], $row['T-Shirt Size'], $row['Jersey Number'], $row['Jersey Name'], count($registration->women_details ?? []), count($registration->kids_details ?? []), $registration->additional_jersey_quantity, $registration->foodCoupons()['label'], $registration->foodCoupons()['total'], $registration->total_amount, $registration->payment_method, $row['Owner'], $row['Sponsor'], $row['Agreement'], $row['Payment Status'], $registration->payment_screenshot ? asset($registration->payment_screenshot) : '', $registration->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y') ?? '')); // date in India time
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return ExcelSheet::download('registrations.xlsx', 'Registrations', $columns, $rows);
     }
 
 

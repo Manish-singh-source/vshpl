@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\CricketRegistrationMail;
 use App\Models\KidsRegistration;
 use App\Models\WomenRegistration;
+use App\Support\ExcelSheet;
 use App\Support\RegistrationLimit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -266,47 +267,36 @@ class CategoryRegistrationController extends Controller
         return response()->json(['success' => true, 'message' => 'Registration deleted.']);
     }
 
+    /** Excel file for the admin: every registration with the photo in its row. */
     public function export(string $category)
     {
         $model = self::MODELS[$category];
         $isKids = $category === 'kids';
-        $registrations = $model::oldest()->get();
 
         $columns = array_merge(
-            ['Reservation Code', 'Type', 'Full Name'],
-            $isKids ? ['Age', 'Gender', 'Parent / Guardian'] : [],
-            ['Flat No', 'Wing', 'Contact No', 'Email', 'Player Role', 'Jersey Size', 'Jersey Number', 'Jersey Name'],
-            ['Additional Jerseys', 'Total Jerseys', 'Food Coupons', 'Total Amount', 'Payment Method', 'Payment Status', 'Payment Proof', 'Registered On'],
+            ['Reservation Code' => 17, 'Photo' => 15, 'Type' => 15, 'Full Name' => 26],
+            $isKids ? ['Age' => 7, 'Gender' => 10, 'Parent / Guardian' => 26] : [],
+            ['Flat No' => 10, 'Wing' => 9, 'Contact No' => 14, 'Email' => 32, 'Player Role' => 24, 'Jersey Size' => 12, 'Jersey Number' => 15, 'Jersey Name' => 18],
+            ['Additional Jerseys' => 32, 'Total Jerseys' => 14, 'Food Coupons' => 14, 'Total Amount' => 14, 'Payment Method' => 17, 'Payment Status' => 16, 'Payment Proof' => 40, 'Registered On' => 16],
         );
 
-        $callback = function () use ($registrations, $columns, $isKids) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
+        $rows = $model::oldest()->get()->map(fn ($r) => array_merge(
+            [$r->customer_code, ['photo' => $r->profile_image], $r->typeLabel(), $r->full_name],
+            $isKids ? [$r->age, $r->gender, $r->guardian_name] : [],
+            [$r->house_number, $r->wing, $r->contact_number, $r->email, $r->player_roles, $r->tshirt_size, $r->jersey_number, $r->jersey_name],
+            [
+                collect($r->additional_jerseys ?? [])->map(fn ($j) => "{$j['jersey_name']} #{$j['jersey_number']} ({$j['jersey_size']})")->implode('; '),
+                $r->jerseyCount(),
+                $r->foodCoupons()['total'],
+                is_numeric($r->total_amount) ? $r->total_amount + 0 : $r->total_amount,
+                $r->payment_method,
+                $r->payment,
+                $r->payment_screenshot ? ['link' => asset($r->payment_screenshot)] : null,
+                $r->created_at?->copy()->timezone('Asia/Kolkata'), // date in India time
+            ],
+        ));
 
-            foreach ($registrations as $r) {
-                $extra = collect($r->additional_jerseys ?? [])
-                    ->map(fn ($j) => "{$j['jersey_name']} #{$j['jersey_number']} ({$j['jersey_size']})")
-                    ->implode('; ');
-
-                fputcsv($file, array_merge(
-                    [$r->customer_code, $r->typeLabel(), $r->full_name],
-                    $isKids ? [$r->age, $r->gender, $r->guardian_name] : [],
-                    [$r->house_number, $r->wing, $r->contact_number, $r->email, $r->player_roles, $r->tshirt_size, $r->jersey_number, $r->jersey_name],
-                    [$extra, $r->jerseyCount(), $r->foodCoupons()['total'], $r->total_amount, $r->payment_method, $r->payment,
-                        $r->payment_screenshot ? asset($r->payment_screenshot) : '', $r->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y') ?? ''], // date in India time
-                ));
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename={$category}-registrations.csv",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ]);
+        return ExcelSheet::download("{$category}-registrations.xlsx", $model::CATEGORY . ' Registrations', $columns, $rows);
     }
 
     // ------------------------------------------------------------------

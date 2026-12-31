@@ -90,7 +90,7 @@
                                     class="fas {{ $isKids ? 'fa-person-dress' : 'fa-child' }} me-1"></i>
                                 {{ ucfirst($other) }} Registrations</a>
                             <a href="{{ route('admin.category.export', $category) }}" class="btn btn-warning"><i
-                                    class="fas fa-file-csv me-1"></i> Export CSV</a>
+                                    class="fas fa-file-excel me-1"></i> Export Excel</a>
                         </div>
                     </div>
 
