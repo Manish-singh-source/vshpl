@@ -199,6 +199,18 @@ class PlayerEditTest extends TestCase
         $this->assertSame(['XL', 'M'], [$first->refresh()->tshirt_size, $second->refresh()->tshirt_size]);
     }
 
+    public function test_admin_shows_the_registration_date_in_india_time(): void
+    {
+        $player = $this->player();
+        $player->forceFill(['created_at' => '2026-12-19 20:00:00'])->save();
+        $undated = $this->player(['customer_code' => 'VSH0002', 'email' => 'other@example.com']);
+        Registration::whereKey($undated->id)->update(['created_at' => null]);
+
+        $html = $this->get('/vshpl/admin')->assertOk()->assertSee('Registered On')->getContent();
+        $this->assertMatchesRegularExpression('/data-order="1797710400">\s*20 Dec 2026<\/td>/', $html);
+        $this->assertMatchesRegularExpression('/data-order="0">\s*-<\/td>/', $html);
+    }
+
     public function test_admin_cannot_change_team_category(): void
     {
         $player = $this->player();

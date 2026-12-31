@@ -171,6 +171,7 @@
                                         <th>Agreement</th>
                                         <th>Payment Status</th>
                                         <th>Payment Proof</th>
+                                        <th>Registered On</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -181,7 +182,8 @@
                                             $hasPhoto = $registration->profile_image && !str_contains($registration->profile_image, 'http');
                                             $rowData['photo_url'] = $hasPhoto ? asset($registration->profile_image) : Avatar::create($registration->full_name)->toBase64();
                                             $rowData['proof_url'] = $registration->payment_screenshot ? asset($registration->payment_screenshot) : null;
-                                            $rowData['registered_at'] = optional($registration->created_at)->format('d M Y, h:i A');
+                                            // Saved in UTC, shown in India time
+                                            $rowData['registered_at'] = $registration->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A');
                                             $isDone = strtolower((string) $registration->payment) === 'done';
                                             $food = $registration->foodCoupons();
                                             $rowData['food_label'] = $food['label'];
@@ -265,6 +267,8 @@
                                                     No Proof
                                                 @endif
                                             </td>
+                                            <td style="white-space: nowrap;" data-order="{{ $registration->created_at?->timestamp ?? 0 }}">
+                                                {{ $registration->created_at?->copy()->timezone('Asia/Kolkata')->format('d M Y') ?? '-' }}</td>
                                             <td>
                                                 <div class="action-group">
                                                     <button type="button" class="action-btn view view-btn"
